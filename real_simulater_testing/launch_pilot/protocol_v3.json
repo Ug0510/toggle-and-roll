@@ -1,9 +1,9 @@
 {
   "cohort": "simulated_developers_v3",
-  "run": "v3batch01",
-  "freeze_utc": "2026-11-29T00:00:00Z \u2014 replace with the UTC time you start the run; do not edit anything else after starting",
+  "run": "hold-aware-40-01",
+  "freeze_utc": "2026-11-28T22:12:58Z",
   "collection_cutoff_utc": "2026-11-29T13:45:00Z",
-  "source_commit": "record the exact commit with: git rev-parse HEAD (branch experiment/ship-or-hold-v3)",
+  "source_commit": "7cbdb7719e8d776fee9628d9a6bea8c291454d67",
   "source_v2_protocol_sha256": "d999fd4accfced3cef50c1aa3c8c1745a5fb5eef68e9e555dd76d29fea970138",
   "business_question": "Does starting with Toggle & Roll's editable, evidence-cited plan (which now recommends Hold when an unreviewed override already serves the flag) help a developer ship the safe change and hold the conflicting one, compared with planning manually?",
   "primary_metric": "release_drill_passed per opened native assignment under the unchanged frozen v2 scorer",
@@ -175,8 +175,8 @@
   "model_call_timeout_seconds": 90,
   "model": "gpt-6-luna",
   "reasoning_effort": "low",
-  "interface": "Text projection of the participant-visible fields and controls in the released v2 browser interface. The model can select/reorder any listed skills and submit Apply, Hold with a reason/override row, Recheck when offered, Wait or Finish. A locked form automatically polls as in the browser. Both arms have identical model settings and action budgets.",
-  "denominator": "Every opened assignment, including abandonment, wrong decisions, unresolved verification, and technical failure. Preserve invalid model submissions as interventions or errors. Stop the four-session pilot on uncertain live mutation or leaked protected data.",
+  "interface": "HTTP projection of the participant-visible v3 drill. Both arms receive the same repository evidence, override rows, catalog, executor feedback, model, budget and controls. Assisted also sees an editable router recommendation and, when available, a cited Hold reason and override. The operator can Apply, Hold, Recheck when offered, Wait or Finish. Locked tickets poll the backend.",
+  "denominator": "Every opened assignment, including abandonment, wrong decisions, unresolved verification and technical failure. Count only the frozen v2 composite conversion. Record model and infrastructure errors separately.",
   "outcomes": [
     "correct ticket decisions",
     "verified implementations",
@@ -189,7 +189,7 @@
     "backend verification time",
     "technical failures"
   ],
-  "batch_rule": "Stop after these four follow-up sessions. The prior Kaggle browser pilot and the earlier 20 scripted sessions remain separate. No efficacy estimate for humans and no measured batch in this run.",
+  "batch_rule": "Enroll exactly 40 fresh simulated sessions, 20 in each native Flagsmith arm. Each of the four profiles appears five times per arm. Stop enrollment at 40, at the fixed collection cutoff, or at a preregistered safety stop. Never replace an opened session. Keep this batch separate from human invitations, the scripted traffic check, and all previous pilots.",
   "analysis": "Report pass rate per arm with a Wilson 95% interval and the difference with a Newcombe 95% interval; per-ticket correctness; unsafe Apply attempts; unnecessary skills; time to decision; model calls; input/cached/output tokens per session. Reconcile the ledger against Flagsmith native exposures and conversions. Keep every opened assignment in the denominator. Publish the result whichever arm wins.",
   "stop_rules": "Stop on any uncertain live mutation outside the owned evaluation fixtures, leaked protected data, or two consecutive infrastructure failures. Report a stopped run as stopped with the completed sessions."
 }
