@@ -181,8 +181,11 @@ class FixtureService:
         try:
             workflow = workflow_for(fixture["feature"], skill_ids)
         except SkillError as error:
-            return {"status": error.status, "error": str(error), "steps": [], "write_count": 0,
-                    "write_attempt_count": 0, "unconfirmed_write_count": 0}
+            report = {"status": error.status, "error": str(error), "steps": [], "write_count": 0,
+                      "write_attempt_count": 0, "unconfirmed_write_count": 0}
+            if str(error) == execute.skill_order_problem(skill_ids):
+                report["skill_order_feedback"] = str(error)
+            return report
         preview = execute.run(workflow, binary=self.binary, evaluation_fixture=True)
         if preview["status"] != "planned":
             return {**preview, "preview": preview}
@@ -201,10 +204,15 @@ class FixtureService:
         if (not execute.is_evaluation_fixture(feature) or facts["feature"] != feature
                 or facts["environment"] != execute.ENVIRONMENT):
             raise SkillError("The recorded snapshot does not match the evaluation fixture.")
+        feature_id = facts.get("feature_id")
+        # known_rule has already checked feature ownership before recording this specific segment name.
+        owned_name = f"rollout-f{feature_id}-e{execute.ENVIRONMENT_ID}"
+        overrides = [{**row, "feature_id": feature_id} if row.get("name") == owned_name else row
+                     for row in facts["overrides"]]
         snapshot = {"origin": execute.ORIGIN, "project_id": execute.PROJECT, "aliases": {"new checkout": feature},
-                    "environments": {execute.ENVIRONMENT: {"complete": False, "flags": {
-                        feature: {"type": "standard", "enabled": facts["flag_default_enabled"],
-                                  "segment_overrides": facts["overrides"]},
+                    "environments": {execute.ENVIRONMENT: {"id": execute.ENVIRONMENT_ID, "complete": False, "flags": {
+                        feature: {"id": feature_id, "type": "standard", "enabled": facts["flag_default_enabled"],
+                                  "segment_overrides": overrides},
                     }}}}
         with TemporaryDirectory(prefix="toggle-roll-evaluation-") as folder:
             root = Path(folder)

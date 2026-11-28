@@ -205,6 +205,8 @@ def rollout_plan(plan, entries, catalog, actions, facts):
         add_missing(plan, "sdk_change", "Which SDK change is needed beyond the existing stable evaluation path?")
     if "feature-flags" in actions and facts["flag"]["state"] == "disabled" and facts["gate"]["state"] == "satisfied":
         add_missing(plan, "flag_change", "Which flag change is needed beyond the existing disabled flag and application gate?")
+    if facts["overrides"].get("invalid"):
+        add_missing(plan, "override_inventory", "Can you refresh the segment and identity override inventory for this flag?")
     if plan["missing_facts"]:
         preserve_confirmed(plan, facts, ("sdk", "identity", "gate"))
         return
@@ -388,6 +390,10 @@ def plan_request(request, repository, catalog=DEFAULT_CATALOG, intent=None):
     for action in dict.fromkeys(actions):
         if action == "percentage-rollout":
             rollout_plan(plan, entries, catalog, actions, facts)
+            if plan.get("hold"):
+                plan["steps"].clear()
+                plan["skipped"].clear()
+                return plan
         elif (action == "remote-configuration" and value_spec is not None
               or action == "segmentation" and interpreted["audience"] and "percentage-rollout" not in actions):
             scoped_plan(plan, entries, catalog, actions, facts, action,

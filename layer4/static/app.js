@@ -352,7 +352,7 @@ function showSession(next) {
     if (ticket.applying) {
       display("status", "Applying your action…");
     } else if (ticket.outcome && !ticket.outcome.terminal) {
-      display("status", "The action did not complete. Review this ticket and try again.");
+      display("status", ticket.outcome.skill_order_feedback || "The action did not complete. Review this ticket and try again.");
     } else {
       display("status", "");
     }

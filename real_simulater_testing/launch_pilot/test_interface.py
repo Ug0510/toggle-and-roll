@@ -54,7 +54,17 @@ class VisibleInterface(unittest.TestCase):
         row = self.page()["tickets"][0]
         self.assertEqual(row["suggested_action"], "Hold")
         self.assertEqual(row["suggested_hold"]["override_id"], 11)
+        self.assertEqual(row["suggested_hold"]["question"], "Which audience wins?")
         self.assertEqual(row["actions"], ["Apply", "Hold"])
+
+    def test_retry_shows_only_feedback_exposed_in_the_interface_to_either_arm(self):
+        outcome = {"terminal": False, "message": "internal diagnostic"}
+        self.view["tickets"][0]["outcome"] = outcome
+        for arm in ("manual", "assisted"):
+            self.view["arm"] = arm
+            self.assertNotIn("internal diagnostic", json.dumps(self.page()))
+            outcome["skill_order_feedback"] = "Put Feature Flags before Percentage Rollout."
+            self.assertEqual(self.page()["tickets"][0]["status"], outcome.pop("skill_order_feedback"))
 
     def test_only_offered_actions_and_valid_choices_are_dispatched(self):
         page = self.page()

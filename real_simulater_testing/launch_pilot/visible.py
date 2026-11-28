@@ -65,7 +65,7 @@ def projection(view, privacy, reasons):
         ev = ticket['evidence']
         # Exact DOM fields from static/app.js renderTicket/renderOverrides and the skill picker.
         row = {'ticket': number,
-               'status': 'Review this ticket and try again.' if outcome else 'Open',
+               'status': (outcome.get('skill_order_feedback') or 'The action did not complete. Review this ticket and try again.') if outcome else 'Open',
                'feature': ev['feature'], 'environment': ev['environment'],
                'flag_default': 'Enabled' if ev['flag_default_enabled'] else 'Disabled',
                'repository_summary': ev['repo_summary'], 'repository_source': ev.get('repo_source'),
@@ -79,7 +79,7 @@ def projection(view, privacy, reasons):
             if hold:
                 row['suggested_action'] = 'Hold'
                 row['suggested_hold'] = {'reason': hold['reason_code'], 'override_id': (hold['override_ids'] or [None])[0],
-                                         'why': hold['reason']}
+                                         'why': hold['reason'], 'question': hold['question']}
             elif row['ordered_skills']:
                 row['suggested_action'] = 'Apply'
         screens.append(row)

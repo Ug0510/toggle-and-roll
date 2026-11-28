@@ -4,6 +4,7 @@ from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
+import subprocess
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import sys
@@ -84,6 +85,46 @@ class ProjectCheckoutTests(unittest.TestCase):
             self.assertFalse(exported["environments"]["staging"]["complete"])
             self.assertNotIn("private-value", json.dumps(exported))
             self.assertEqual(exported["environments"]["staging"]["flags"],{"a":{"type":"standard","enabled":False}})
+
+    def test_pinned_live_inventory_drives_router_without_disclosing_traits_or_identities(self):
+        cases = [
+            ("redacted third-party split", "private-audience", 57, [], "hold_recommended", [45]),
+            ("global segment with reserved name", "rollout-f57-e87", None, [], "hold_recommended", [45]),
+            ("owned split", "rollout-f57-e87", 57, [], "planned", []),
+            ("identity pin", "rollout-f57-e87", 57, [{"identifier": "private-account"}], "hold_recommended", []),
+        ]
+        router = LAYER.parent / "layer2/skills/toggle-roll-master/scripts/route.py"
+        manifest = LAYER.parent / "layer2/eval/fixtures/existing-checkout/pyproject.toml"
+        for label, name, owner, identities, status, cited in cases:
+            with self.subTest(case=label), checkout() as root:
+                profile = ProjectCheckout.load(root)
+                context = Mock()
+                context.environment.id = profile.environment_id
+                context.environment.key = "private-sdk-key"
+                rule = execute.rollout.split_rule("10")
+                context.read.side_effect = [
+                    [{"id": 57, "name": "checkout_v2"}],
+                    [{"feature": "checkout_v2", "type": "standard", "enabled": False, "value": "private-value"}],
+                    {"environment_default": {"enabled": False}, "segment_overrides": [
+                        {"segment": {"id": 45}, "enabled": True, "priority": 1, "value": "private-value"}]},
+                    {"id": 45, "name": name, "feature": owner, "rules": rule, "description": "private-description"},
+                    identities,
+                ]
+                with patch.object(execute, "open_context", return_value=context):
+                    snapshot = json.dumps(execute.snapshot(profile, "flagsmith"))
+                self.assertNotIn("private-", snapshot)
+                (root / ".toggle-roll/flagsmith-state.json").write_text(snapshot)
+                (root / "pyproject.toml").write_bytes(manifest.read_bytes())
+                run = subprocess.run([sys.executable, "-B", str(router), "--repository", str(root), "--request",
+                                      "Roll out the new checkout to 10% in staging", "--format", "json"], capture_output=True, text=True)
+                self.assertEqual(run.returncode, 2 if status == "hold_recommended" else 0, run.stderr)
+                result = json.loads(run.stdout)
+                self.assertEqual(result["status"], status)
+                if status == "hold_recommended":
+                    self.assertEqual(result["hold"]["override_ids"], cited)
+                    self.assertEqual(result["steps"], [])
+                    with self.assertRaises(execute.SkillError):
+                        execute.from_router(result, project=profile)
 
     def test_application_probe_runs_real_gate_and_validates_identity_feature_and_fallback(self):
         class Unavailable(Exception):

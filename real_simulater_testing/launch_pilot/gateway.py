@@ -9,7 +9,8 @@ import sys
 from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[2]
-P = json.loads(Path(__file__).with_name('protocol.json').read_bytes())
+SETUP = Path(os.environ.get('TOGGLE_ROLL_PILOT_SETUP') or Path(__file__).with_name('protocol.json'))
+P = json.loads(SETUP.read_bytes())
 INSTRUCTIONS = """You are operating a release interface as the developer described in the profile.
 Use only the supplied screen, your previous actions in this session and the request on the screen. Choose an action yourself. You may revise the displayed skill order. Select the skills by their exact IDs in the order you want.
 Reply only with one JSON object containing action, ticket, skills, reason and override_id. Use the displayed action name exactly. For a hold, use a displayed reason key and select an override ID when a row is present. For fields not applicable to an action use an empty array, empty string or null. Wait is available, and Finish ends your session."""

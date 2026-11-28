@@ -418,8 +418,40 @@ def recheck(workflow, expected_configuration, *, binary="flagsmith", sample_offs
     return report
 
 
+def snapshot_overrides(context, feature_id, default_enabled):
+    """Summarize only the pinned flag's overrides without copying traits, values, or account identifiers."""
+    current = rollout.feature_state(context, feature_id, context.environment)
+    expected_name = f"rollout-f{feature_id}-e{context.environment.id}"
+    default = current.get("environment_default") if isinstance(current, dict) else None
+    if (not isinstance(default, dict) or default.get("enabled") is not default_enabled
+            or not isinstance(current.get("segment_overrides"), list)):
+        raise SkillError("The target flag's default or segment inventory could not be confirmed.")
+    segments = []
+    for entry in current["segment_overrides"]:
+        ref = entry.get("segment") if isinstance(entry, dict) else None
+        if (not isinstance(ref, dict) or type(ref.get("id")) is not int or ref["id"] < 1
+                or type(entry.get("enabled")) is not bool or type(entry.get("priority")) is not int):
+            raise SkillError("The target flag has an unreadable segment override.")
+        segment = context.read("segment", "get", str(ref["id"]))
+        if not isinstance(segment, dict) or type(segment.get("id")) is not int or segment["id"] != ref["id"]:
+            raise SkillError("The target flag's segment reference did not match readback.")
+        row = {"id": ref["id"], "enabled": entry["enabled"], "priority": entry["priority"], "name": "redacted segment"}
+        if segment.get("name") == expected_name and type(segment.get("feature")) is int and segment["feature"] == feature_id:
+            try:
+                percent = rollout.owned_percentage(segment.get("rules"))
+            except (SkillError, TypeError, AttributeError):
+                pass  # An unrecognized rule remains an external override in the snapshot.
+            else:
+                row.update(feature_id=feature_id, name=expected_name, rule=rollout.split_rule(percent))
+        segments.append(row)
+    identities = context.read("flag", "list", "--feature", str(feature_id), "--identities")
+    if not isinstance(identities, list):
+        raise SkillError("The target flag's identity override inventory could not be confirmed.")
+    return {"id": feature_id, "segment_overrides": segments, "identity_override_count": len(identities)}
+
+
 def snapshot(project, binary):
-    """Project/env default inventory only. Never export flag values, SDK keys or account identities."""
+    """Capture defaults and redacted target override evidence for the read-only router."""
     workflow = normalize({"origin": project.origin, "project_id": project.project_id,
                           "environment": project.environment, "feature": project.feature, "percentage": PERCENTAGE},
                          (PERCENTAGE_ROLLOUT,), project=project)
@@ -436,9 +468,15 @@ def snapshot(project, binary):
                 or not isinstance(row["type"], str)):
             raise SkillError("The inventory has an ambiguous environment feature.")
         flags[name] = {"type": row["type"], "enabled": row["enabled"]}
+    target = flags.get(project.feature)
+    if target and target["type"] == "standard":
+        matches = [row for row in catalog if row["name"] == project.feature]
+        if len(matches) != 1 or type(matches[0].get("id")) is not int or matches[0]["id"] < 1:
+            raise SkillError("The pinned feature did not match one numeric ID in the project inventory.")
+        target.update(snapshot_overrides(context, matches[0]["id"], target["enabled"]))
     return {"origin": project.origin, "project_id": project.project_id, "aliases": {"new checkout": project.feature},
-            "environments": {project.environment: {"complete": set(names) == set(flags) and len(names) == len(flags),
-                                                   "flags": flags}}}
+            "environments": {project.environment: {"id": project.environment_id, "flags": flags,
+                                                   "complete": set(names) == set(flags) and len(names) == len(flags)}}}
 
 
 def main():

@@ -277,6 +277,8 @@ class RouterAcceptance(unittest.TestCase):
         snapshot_file = repository / ".toggle-roll" / "flagsmith-state.json"
         state = json.loads(snapshot_file.read_text(encoding="utf-8"))
         flag = state["environments"]["staging"]["flags"]["checkout_v2"]
+        state["environments"]["staging"]["id"] = 7
+        flag["id"] = 57
         flag["segment_overrides"] = overrides
         if identity_overrides is not None:
             flag["identity_overrides"] = identity_overrides
@@ -308,7 +310,7 @@ class RouterAcceptance(unittest.TestCase):
         self.assertIn("identity override", result["hold"]["reason"])
 
     def test_own_rollout_segment_or_reviewed_or_disabled_override_still_plans(self):
-        own = {"id": 45, "name": "rollout-f57-e7", "enabled": True, "priority": 0, "precedence_review": None,
+        own = {"id": 45, "name": "rollout-f57-e7", "feature_id": 57, "enabled": True, "priority": 0, "precedence_review": None,
                "rule": {"type": "ALL", "conditions": [{"property": "$.identity.identifier",
                                                          "operator": "PERCENTAGE_SPLIT", "value": "10"}]}}
         cases = {
@@ -323,6 +325,22 @@ class RouterAcceptance(unittest.TestCase):
                 result = self.plan(self.with_overrides(repository, overrides), ROLLOUT_REQUEST)
                 self.assert_plan(result, [ROLLOUT], SKIP_EXISTING)
                 self.assertNotIn("hold", result)
+
+        for name, change in (("other percentage segment", {"name": "experiment"}),
+                             ("different environment", {"name": "rollout-f57-e9"}),
+                             ("global segment", {"feature_id": None}),
+                             ("unverified owner", {"feature_id": 91})):
+            with self.subTest(case=name):
+                repository = self.workspace / name.replace(" ", "-")
+                shutil.copytree(FIXTURES / "existing-checkout", repository)
+                result = self.plan(self.with_overrides(repository, [{**own, **change}]), ROLLOUT_REQUEST, exit_code=2)
+                self.assertEqual(result["status"], "hold_recommended")
+                self.assertEqual(result["hold"]["override_ids"], [45])
+
+    def test_missing_override_reference_requests_fresh_inventory(self):
+        repository = self.with_overrides(self.repo("existing-checkout"), [{"enabled": True}])
+        result = self.plan(repository, ROLLOUT_REQUEST, exit_code=2)
+        self.assert_clarification(result, ["override_inventory"])
 
     def test_hold_markdown_names_the_override(self):
         repository = self.with_overrides(self.repo("existing-checkout"), [self.PILOT])
