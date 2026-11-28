@@ -83,7 +83,7 @@ nav a:hover,.spec-inner a:hover{color:var(--blue)}
 .section-intro>p{max-width:28em;justify-self:end;font-size:17px}
 .section-mark{display:inline-block;width:19px;height:9px;border-radius:8px;border:1.5px solid currentColor;transform:rotate(-24deg);color:var(--blue);position:relative}
 .section-mark:after{content:"";position:absolute;background:currentColor;width:5px;height:5px;right:1px;top:.6px;border-radius:50%}
-h2{font-size:clamp(39px,4.15vw,66px);font-weight:720;letter-spacing:-.063em;text-wrap:balance}
+h2{font-size:clamp(39px,4.15vw,66px);font-weight:720;letter-spacing:-.039em;text-wrap:balance}
 .eyebrow+h2{margin-top:12px}
 h3{font-size:24px;letter-spacing:-.04em;font-weight:730}
 .workbench{display:grid;grid-template-columns:.96fr 1.04fr;border:1px solid #a5ad9e;background:var(--white);border-radius:15px;overflow:hidden;box-shadow:0 3px 0 #d4d8cb}
@@ -255,3 +255,5 @@ footer{padding-block:30px;border-top:1px solid var(--line)}
 
 .study-title p { font-size: .8rem; margin-bottom: 8px; }
 .study-title h3 { font-size: clamp(21px,2.2vw,30px); line-height: 1.16; max-width: 22ch; }
+
+.scenario-symbol{white-space:nowrap}
