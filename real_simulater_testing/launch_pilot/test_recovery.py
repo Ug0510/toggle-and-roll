@@ -137,3 +137,55 @@ class MeasuredRecovery(TestCase):
             self.assertFalse(run.native_current({**result,'as_of':{**result['as_of'],key:'2026-01-01T00:00:00Z'}},expected,snapshot))
         for change in ({'counts':{}}, {'exact_match':False}, {'exposure_chart':{'excluded_identities':1}}):
             self.assertFalse(run.native_current({**result,**change},expected,snapshot))
+
+    def test_40_slot_controller_requires_exact_warehouse_and_can_reconcile_on_resume(self):
+        from datetime import datetime, timedelta, timezone
+        from types import SimpleNamespace
+        from layer4.test_drill import Fixtures, CATALOG
+        plan = [['manual',0],['assisted',0],['assisted',1],['manual',1]] * 10
+        args = SimpleNamespace(output=self.root/'measured',flagsmith_bin='unused',resume=False)
+        engine = self.native
+        engine.cohort = 'test_measured_abcd'
+        engine.experiment_id = 23
+        engine.flag = 'ship_or_hold_' + engine.cohort
+        selected = {'manual':[],'assisted':[]}
+        for i,(arm,_) in enumerate(plan):
+            identity = f'test-{i}'
+            engine.arms[identity] = arm
+            selected[arm].append(identity)
+        def operator(root, index, profile, token, base, drill):
+            view = run.call_http(base,'session',token)
+            for ticket in view['tickets']:
+                run.call_http(base,'action',token,{'action':'hold','ticket':ticket['id'],'reason':'other','override_id':None})
+            return {'id':f'S{index:02d}', 'arm':view['arm'], 'operator_stop':'completed'}
+        stale = True
+        def dashboard(expected, refresh):
+            now = datetime.now(timezone.utc) - (timedelta(days=1) if stale else timedelta(0))
+            return {'status':'matched','counts':expected,'exact_match':True,
+                    'as_of':{key:now.isoformat() for key in ('exposures','results')},
+                    'exposure_chart':{'counts':{arm:row['exposures'] for arm,row in expected.items()},'excluded_identities':0}}
+        from contextlib import ExitStack
+        with ExitStack() as stack:
+            for patcher in (mock.patch.dict(run.P,sessions=plan,cohort='test_measured',collection_cutoff_utc=(datetime.now(timezone.utc)+timedelta(days=1)).isoformat()),
+                            mock.patch.object(run,'setup',return_value=engine),
+                            mock.patch.object(run,'balanced_identities',return_value=selected),
+                            mock.patch.object(run,'FixtureService',return_value=Fixtures()),
+                            mock.patch.object(run,'catalog',return_value=CATALOG),
+                            mock.patch.object(run,'session',side_effect=operator),
+                            mock.patch.object(engine,'reconcile',side_effect=dashboard,create=True),
+                            mock.patch.object(run.native.NativeExperiment,'from_file',return_value=engine)):
+                stack.enter_context(patcher)
+            run.PILOT_COHORTS.add(engine.cohort)
+            self.addCleanup(run.PILOT_COHORTS.discard, engine.cohort)
+            self.addCleanup(run.native.COHORT_FLAGS.pop, engine.cohort, None)
+            original,digest = run.load_protocol()
+            self.assertEqual(run.measured_run(args,original,digest),2)
+            self.assertEqual(run.json.loads((args.output/'summary.json').read_bytes())['status'],'awaiting_reconciliation')
+            self.assertEqual(len(engine.exposures),40)
+            stale = False
+            args.resume = True
+            self.assertEqual(run.measured_run(args,original,digest),0)
+            result = run.json.loads((args.output/'summary.json').read_bytes())
+            self.assertEqual(result['status'],'measured_complete')
+            self.assertEqual(result['ledger_counts'],{arm:{'exposed':20,'passed':0} for arm in ('manual','assisted')})
+            self.assertEqual(len(engine.exposures),40)
