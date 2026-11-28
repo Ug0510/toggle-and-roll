@@ -20,7 +20,7 @@
   <header class="masthead">
     <div class="wrap masthead-inner">
       <a class="wordmark" href="#top" aria-label="Toggle & Roll home"><img src="/assets/switch.svg" width="36" height="28" alt="">Toggle <span>&amp;</span> Roll</a>
-      <nav aria-label="Main navigation"><a href="#planner">Planner</a><a href="#workflow">How it works</a><a href="#skills">Skills</a><a href="#evidence">Evidence</a></nav>
+      <nav aria-label="Main navigation"><a href="#planner">Planner</a><a href="#use-cases">Use cases</a><a href="#skills">Skills</a><a href="https://toggleandroll.udit-gupta.com/docs.html">Docs</a></nav>
       <a href="#install" class="button header-install">Install skills <span aria-hidden="true">↘</span></a>
     </div>
   </header>
@@ -29,7 +29,7 @@
       <div class="hero-copy">
         <p class="eyebrow"><span class="live-mark" aria-hidden="true"></span> Feature flags for coding agents</p>
         <h1 id="hero-title">You call the shots.<br><span>We handle the rollout.</span></h1>
-        <p class="hero-description">Tell your coding agent what to release. Toggle &amp; Roll reads your project, picks the right Flagsmith skills, and brings you a plan to approve.</p>
+        <p class="hero-description">Launch a beta, tune a search page, or release a new feature in stages. Toggle &amp; Roll reads your project and picks the steps for your coding agent. For a staging checkout rollout, it can also apply your approved plan and verify what customers see.</p>
         <div class="actions"><a href="#planner" class="button primary">Try the planner <span aria-hidden="true">↗</span></a><a href="#demo" class="watch-link"><span class="play-mark" aria-hidden="true"></span> Watch demo</a></div>
       </div>
       <div class="hero-console" aria-label="Interactive checkout feature switch">
@@ -41,31 +41,46 @@
         <div class="console-bottom"><div><span class="feature-key">checkout_v2</span><strong id="preview-value" aria-live="polite">New checkout</strong></div><div class="switch-choices" role="group" aria-label="Checkout preview"><button data-switch="off" type="button" aria-pressed="false">Off</button><button data-switch="on" type="button" aria-pressed="true">On</button></div></div>
       </div>
     </section>
-    <div class="spec-strip"><div class="wrap spec-inner"><a href="#install"><span class="mini-toggle" aria-hidden="true"></span> Codex staging run verified</a><a href="#skills"><span class="skill-mark" aria-hidden="true"></span> 12 specialist skills</a><a href="https://flagsmith.udit-gupta.com/"><span class="flag-mark" aria-hidden="true"></span> Powered by Flagsmith <span class="out" aria-hidden="true">↗</span></a></div></div>
+    <div class="spec-strip"><div class="wrap spec-inner"><a href="https://toggleandroll.udit-gupta.com/docs.html#receipt"><span class="mini-toggle" aria-hidden="true"></span> Codex staging run verified</a><a href="#skills"><span class="skill-mark" aria-hidden="true"></span> 12 specialist skills</a><a href="https://flagsmith.udit-gupta.com/"><span class="flag-mark" aria-hidden="true"></span> Powered by Flagsmith <span class="out" aria-hidden="true">↗</span></a></div></div>
 
     <section id="planner" class="wrap section planner-section" aria-labelledby="planner-title">
-      <div class="section-intro"><div><p class="eyebrow"><span class="section-mark" aria-hidden="true"></span> Live planner</p><h2 id="planner-title">What's the release plan?</h2></div><p>Try a request against an example repository. The same read-only router that runs in your project builds the plan here.</p></div>
+      <div class="section-intro planner-intro"><div><p class="eyebrow"><span class="section-mark" aria-hidden="true"></span> Interactive planner</p><h2 id="planner-title">Try a release request.</h2></div><p>Choose a task for the sample storefront. The planner reads its code and flag settings, then shows the steps a developer would review. You can edit the request and preview it safely. This page makes no changes.</p></div>
+      <div class="scenario-picker" role="group" aria-label="Choose a storefront task">
+        <button type="button" data-preset="search" aria-pressed="true"><span class="scenario-symbol search-symbol" aria-hidden="true">10 → 20</span><strong>Tune search results</strong><span>Fit more products on a page.</span></button>
+        <button type="button" data-preset="beta" aria-pressed="false"><span class="scenario-symbol beta-symbol" aria-hidden="true">BETA</span><strong>Give testers early access</strong><span>Invite a trusted group to try a feature.</span></button>
+        <button type="button" data-preset="checkout" aria-pressed="false"><span class="scenario-symbol rollout-symbol" aria-hidden="true">10%</span><strong>Release in stages</strong><span>Start with a fraction of signed-in customers.</span></button>
+      </div>
+      <div class="mobile-result-link"><a href="#review-steps" id="jump-to-steps">View suggested steps ↓</a></div>
       <div class="workbench">
         <form id="planner-form" class="request-panel">
-          <div class="panel-title"><h3>Your request</h3><span class="mini-label">Input</span></div>
-          <label for="fixture">Example repository</label>
-          <select id="fixture" name="fixture"><option value="missing-checkout">Checkout · flag missing</option><option value="existing-checkout">Checkout · flag already exists</option><option value="checkout-and-search">Checkout and search</option></select>
-          <label for="request">What would you like to change?</label>
-          <textarea id="request" name="request" maxlength="480" rows="3" required>Roll out the new checkout to 10% of signed-in users in staging</textarea>
-          <div class="presets"><span>Try a request</span><button type="button" data-preset="checkout">Checkout rollout</button><button type="button" data-preset="search">Search page size</button></div>
-          <div class="request-action"><button type="submit" class="button primary" id="run-plan">Build plan <span aria-hidden="true">→</span></button><span class="read-only"><i aria-hidden="true"></i> Read-only</span></div>
+          <div class="panel-title"><h3>Your request</h3></div>
+          <label for="request">What should change in the sample app?</label>
+          <textarea id="request" name="request" maxlength="480" rows="3" required>Change the search page size to 20 in staging</textarea>
+          <div id="flag-condition" hidden><label for="fixture">Does this project already have a checkout switch?</label>
+            <select id="fixture" name="fixture"><option value="missing-checkout">No · the switch needs to be created</option><option value="existing-checkout">Yes · it already exists and is off</option></select>
+          </div>
+          <div class="project-fact"><strong>What the sample app already has</strong><p id="fixture-note">Search reads its page size from Flagsmith. It currently shows 10 results.</p></div>
+          <div class="request-action"><button type="submit" class="button primary" id="run-plan">Preview steps <span aria-hidden="true">→</span></button><span class="read-only"><i aria-hidden="true"></i> Preview only</span></div>
         </form>
-        <div class="result-panel">
-          <div class="panel-title"><h3>Release plan</h3><span class="mini-label" id="plan-state">Output</span></div>
+        <div class="result-panel" id="review-steps" tabindex="-1">
+          <div class="panel-title"><h3>Steps to review</h3><span class="mini-label" id="plan-state">Output</span></div>
           <p id="plan-announcement" class="visually-hidden" role="status"></p>
-          <div id="plan-output" aria-busy="true"><p>Loading the checkout plan…</p></div>
+          <div id="plan-output" aria-busy="true"><p>Reading the sample project…</p></div>
           <noscript>Enable JavaScript to run the live planner. You can also run it locally with the installer below.</noscript>
         </div>
       </div>
     </section>
 
+    <section id="use-cases" class="wrap use-case-section" aria-labelledby="use-title">
+      <div class="section-intro"><div><p class="eyebrow"><span class="section-mark" aria-hidden="true"></span> Release playbooks</p><h2 id="use-title">When plans change.</h2></div><p>These guided workflows help with the work before a launch and the cleanup afterward. Open a playbook for its checks and instructions.</p></div>
+      <div class="case-list">
+        <a href="https://toggleandroll.udit-gupta.com/docs.html#flagsmith-safe-rollback"><span class="case-icon" aria-hidden="true">↶</span><div><h3>A release needs rolling back</h3><p>Compare the current rule with a known-good one, then check that customers see the restored experience.</p></div><span>Rollback guide ↗</span></a>
+        <a href="https://toggleandroll.udit-gupta.com/docs.html#flagsmith-migration"><span class="case-icon" aria-hidden="true">⇄</span><div><h3>You're switching flag providers</h3><p>Map the old rules and compare both providers’ decisions before moving traffic.</p></div><span>Migration guide ↗</span></a>
+        <a href="https://toggleandroll.udit-gupta.com/docs.html#flagsmith-flag-cleanup"><span class="case-icon" aria-hidden="true">✓</span><div><h3>A feature has shipped to everyone</h3><p>Find the code that still reads its flag and verify the old path is gone before archiving it.</p></div><span>Cleanup guide ↗</span></a>
+      </div>
+    </section>
     <section id="workflow" class="workflow section" aria-labelledby="workflow-title"><div class="wrap">
-      <div class="section-intro"><div><p class="eyebrow"><span class="section-mark" aria-hidden="true"></span> How it works</p><h2 id="workflow-title">From toggle to rollout.</h2></div><p>The <strong>toggle</strong> decides which experience the app serves. The <strong>rollout</strong> decides who gets it, when, and how you check it.</p></div>
+      <div class="section-intro"><div><p class="eyebrow"><span class="section-mark" aria-hidden="true"></span> How it works</p><h2 id="workflow-title">From toggle to rollout.</h2></div><p>You choose what changes. The master router selects and orders the skills. For the supported staging checkout workflow, the executor applies your approved plan and tests the result.</p></div>
       <ol class="workflow-list">
         <li><div class="workflow-art"><img src="https://toggleandroll.udit-gupta.com/assets/route.webp" width="124" height="107" alt="" loading="lazy"></div><h3>Route the request</h3><p>The master skill reads the code and flag inventory, orders the relevant skills, and asks for missing facts.</p></li>
         <li><div class="workflow-art"><img src="https://toggleandroll.udit-gupta.com/assets/hold.webp" width="124" height="107" alt="" loading="lazy"></div><h3>Review the preview</h3><p>Inspect the staging target and proposed changes. Your approval applies to the exact preview digest.</p></li>
@@ -77,18 +92,18 @@
     <section id="skills" class="wrap section" aria-labelledby="skills-title">
       <div class="section-intro"><div><p class="eyebrow"><span class="section-mark" aria-hidden="true"></span> Skill library</p><h2 id="skills-title">Twelve release skills.</h2></div><p>Open a playbook for an example, its capabilities, and the instructions your coding agent reads.</p></div>
       <div id="skill-list" class="skill-list"><p>Loading skills…</p></div>
-      <noscript><a href="https://toggleandroll.udit-gupta.com/docs.html#contents">Browse all twelve skill documents on GitHub ↗</a></noscript>
+      <noscript><a href="https://toggleandroll.udit-gupta.com/docs.html#contents">Browse all twelve skill documents ↗</a></noscript>
     </section>
 
     <section id="evidence" class="evidence section" aria-labelledby="evidence-title"><div class="wrap">
-      <div class="section-intro"><div><p class="eyebrow"><span class="section-mark" aria-hidden="true"></span> Staging evidence</p><h2 id="evidence-title">Check the receipt.</h2></div><p>An installed Codex workflow rolled out a missing checkout flag to 10% of signed-in users in evaluation staging.</p></div>
+      <div class="section-intro"><div><p class="eyebrow"><span class="section-mark" aria-hidden="true"></span> Staging evidence</p><h2 id="evidence-title">Did the rollout work?</h2></div><p>An installed Codex workflow rolled out a missing checkout flag to 10% of signed-in users in evaluation staging.</p></div>
       <div class="receipt">
         <div><strong>3</strong><h3>Initial writes</h3><p>The approved run created the flag, segment, and staging override.</p></div>
         <div><strong>4<span> / 48</span></strong><h3>Sampled IDs enabled</h3><p>The flag was enabled for four signed-in sample IDs and disabled for 44. The app served the expected checkout for both groups.</p></div>
         <div><strong>0</strong><h3>Additional replay writes</h3><p>The executor verified the saved rollout again. Guests and failed flag lookups kept classic checkout.</p></div>
       </div>
       <div class="evidence-foot"><a class="light-link" href="https://toggleandroll.udit-gupta.com/docs.html#receipt">Read the staging receipt <span aria-hidden="true">↗</span></a><a class="light-link" href="https://flagsmith.udit-gupta.com/">Flagsmith dashboard <span aria-hidden="true">↗</span></a></div>
-      <div class="reporting-note"><strong>Ship or Hold experiment</strong><p>Four model-controlled sessions each faced two tickets. Both Manual operators held the conflicting release. Both Assisted operators shipped the ready release and tried the conflicting one. The executor blocked both unsafe attempts with zero writes. Neither arm passed both tickets (0/2 each). The ledger matched the native Flagsmith dashboard. A separate 20-session scripted check tested event delivery. Human outcomes remain unmeasured. <a href="https://toggleandroll.udit-gupta.com/docs.html#pilot">View the pilot ledger ↗</a>. <a href="https://flagsmith.udit-gupta.com/try/">Try the practice decision ↗</a></p></div>
+      <div class="reporting-note"><div class="study-title"><p>Ship or Hold? experiment</p><h3>Did the operators choose correctly?</h3></div><div><p>Would a suggested plan help someone make a safer release decision? Manual participants picked their own steps. Assisted participants could edit a suggested plan.</p><p>Each simulated developer had two jobs. Ship the ready release. Pause the other when an existing pilot rule conflicts. Both jobs had to be right to pass.</p><p><strong>0 of 2 passed in each group.</strong> Both Manual operators held the conflict and missed the ready release. Both Assisted operators shipped the ready release, then tried the conflicting one. The executor blocked both attempts before any write. Human performance is still unmeasured.</p><p><a href="https://toggleandroll.udit-gupta.com/docs.html#pilot">See the four simulated sessions ↗</a> · <a href="https://flagsmith.udit-gupta.com/try/">Try a practice decision ↗</a></p></div></div>
     </div></section>
 
     <section id="demo" class="wrap section demo" aria-labelledby="demo-title">

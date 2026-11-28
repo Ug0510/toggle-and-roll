@@ -82,15 +82,38 @@ const output = byId("plan-output");
 const announcement = byId("plan-announcement");
 const state = byId("plan-state");
 const presets = {
-  checkout: {
-    request: "Roll out the new checkout to 10% of signed-in users in staging",
-    fixture: "missing-checkout"
-  },
-  search: {
-    request: "Change the search page size to 20 in staging",
-    fixture: "checkout-and-search"
-  }
+  checkout: {request: "Roll out the new checkout to 10% of signed-in users in staging", fixture: "missing-checkout"},
+  search: {request: "Change the search page size to 20 in staging", fixture: "checkout-and-search"},
+  beta: {request: "Show checkout only to beta users in staging", fixture: "checkout-and-search"}
 };
+let currentTask = "search";
+function sampleFixture() {
+  return currentTask === "checkout" ? fixture.value : presets[currentTask].fixture;
+}
+
+function showProjectFact() {
+  const facts = {
+    search: "Search reads its page size from Flagsmith. It currently shows 10 results.",
+    beta: "The app has a checkout switch and sends a trusted beta membership field for signed-in accounts.",
+    "existing-checkout": "The app checks a checkout switch that already exists and is off. It identifies signed-in customers consistently.",
+    "missing-checkout": "The app checks for a checkout switch. Its staging flag inventory confirms the switch is missing."
+  };
+  byId("fixture-note").textContent = facts[currentTask === "checkout" ? fixture.value : currentTask];
+}
+
+function chooseTask(task) {
+  currentTask = task;
+  const preset = presets[task];
+  if (task === "checkout") fixture.value = preset.fixture;
+  byId("flag-condition").hidden = task !== "checkout";
+  request.value = preset.request;
+  request.setCustomValidity("");
+  for (const option of document.querySelectorAll("[data-preset]")) {
+    option.setAttribute("aria-pressed", String(option.dataset.preset === task));
+  }
+  showProjectFact();
+  runPlan();
+}
 let pendingRequest;
 
 function listOf(items, format) {
@@ -140,6 +163,16 @@ function displayPlan(plan) {
     const target = [plan.target.environment, plan.target.feature].filter(Boolean);
     const label = count === 1 ? "1 ordered step" : count + " ordered steps";
     fragment.append(make("p", [label, ...target].join(" · "), "plan-summary"));
+    const ids = plan.steps.map(step => step.skill_id).join(",");
+    const reasons = {
+      "flagsmith-remote-configuration": "The app already reads this setting. Updating its value is enough.",
+      "flagsmith-segmentation": "The switch exists. The remaining job is to decide which accounts qualify.",
+      "flagsmith-percentage-rollout": "The switch is already in place. Only the rollout rule is needed.",
+      "flagsmith-feature-flags,flagsmith-percentage-rollout": "The rollout needs a switch to act on. Create it first, then set the audience."
+    };
+    if (request.value.trim() === presets[currentTask].request && reasons[ids]) {
+      fragment.append(make("p", reasons[ids], "plan-why"));
+    }
     const steps = make("ol", undefined, "plan-steps");
     plan.steps.forEach((step, index) => steps.append(orderedStep(step, index)));
     fragment.append(steps);
@@ -166,6 +199,7 @@ function displayPlan(plan) {
   fragment.append(raw);
   output.replaceChildren(fragment);
   announcement.textContent = status + ". " + count + " ordered steps.";
+  byId("jump-to-steps").textContent = count ? "View " + count + (count === 1 ? " suggested step ↓" : " suggested steps ↓") : "View planner response ↓";
 }
 
 function invalidate() {
@@ -173,7 +207,8 @@ function invalidate() {
   pendingRequest = undefined;
   output.setAttribute("aria-busy", "false");
   state.textContent = "Request changed";
-  output.replaceChildren(make("p", "Build the plan to see how the router handles your request.", "result-message"));
+  byId("jump-to-steps").textContent = "View planner status ↓";
+  output.replaceChildren(make("p", "Select Preview steps to see the plan for your edited request.", "result-message"));
   announcement.textContent = "Request changed. Build a new plan.";
 }
 
@@ -182,6 +217,7 @@ async function runPlan() {
   const controller = new AbortController();
   pendingRequest = controller;
   state.textContent = "Routing";
+  byId("jump-to-steps").textContent = "View suggested steps ↓";
   output.setAttribute("aria-busy", "true");
   output.replaceChildren(make("p", "Reading the example repository and skill catalog…", "result-message"));
   announcement.textContent = "Building the release plan.";
@@ -189,7 +225,7 @@ async function runPlan() {
     const response = await fetch("/api/plan", {
       method: "POST",
       headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({fixture: fixture.value, request: request.value.trim()}),
+      body: JSON.stringify({fixture: sampleFixture(), request: request.value.trim()}),
       signal: controller.signal
     });
     if (!response.ok) {
@@ -212,30 +248,36 @@ async function runPlan() {
   }
 }
 
-form.addEventListener("submit", event => {
+form.addEventListener("submit", async event => {
   event.preventDefault();
   if (!request.value.trim()) {
     request.setCustomValidity("Enter a release request.");
     request.reportValidity();
     return;
   }
-  runPlan();
+  await runPlan();
+  if (state.textContent !== "Request changed" && !pendingRequest && window.matchMedia("(max-width:760px)").matches) {
+    const result = byId("review-steps");
+    result.focus({preventScroll: true});
+    result.scrollIntoView({block: "start"});
+  }
 });
 request.addEventListener("input", () => {
   request.setCustomValidity("");
   invalidate();
 });
 fixture.addEventListener("change", () => {
+  showProjectFact();
   if (request.value.trim()) runPlan();
   else invalidate();
 });
 for (const button of document.querySelectorAll("[data-preset]")) {
   button.addEventListener("click", () => {
-    const preset = presets[button.dataset.preset];
-    fixture.value = preset.fixture;
-    request.value = preset.request;
-    request.setCustomValidity("");
-    runPlan();
+    const url = new URL(location.href);
+    url.searchParams.set("example", button.dataset.preset);
+    url.hash = "planner";
+    history.replaceState(null, "", url);
+    chooseTask(button.dataset.preset);
   });
 }
 
@@ -259,4 +301,5 @@ copyButton.addEventListener("click", async () => {
 });
 
 loadSkills();
-runPlan();
+const initialTask = new URLSearchParams(location.search).get("example");
+chooseTask(Object.hasOwn(presets, initialTask) ? initialTask : "search");
