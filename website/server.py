@@ -5,11 +5,19 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
 import sys
+from tempfile import TemporaryDirectory
 from threading import BoundedSemaphore
 from urllib.parse import urlsplit
 
 BASE = Path(__file__).resolve().parent
 SOURCE = BASE.parent
+if (SOURCE / 'integration/skill-templates.json').is_file():
+    sys.path.insert(0, str(SOURCE / 'integration'))
+    from materialize import materialize
+    # Keep native skill files in a server-lifetime temporary directory when running
+    # directly from the public JSON template layout.
+    _runtime = TemporaryDirectory(prefix='toggle-roll-site-')
+    SOURCE = materialize(Path(_runtime.name))
 sys.path.insert(0, str(SOURCE / 'layer2/skills/toggle-roll-master/scripts'))
 from route import plan_request
 
