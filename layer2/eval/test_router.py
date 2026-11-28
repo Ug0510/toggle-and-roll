@@ -273,6 +273,66 @@ class RouterAcceptance(unittest.TestCase):
         self.assert_clarification(result, ["trait"])
         self.assertNotIn("rule", result["target"])
 
+    def with_overrides(self, repository, overrides, identity_overrides=None):
+        snapshot_file = repository / ".toggle-roll" / "flagsmith-state.json"
+        state = json.loads(snapshot_file.read_text(encoding="utf-8"))
+        flag = state["environments"]["staging"]["flags"]["checkout_v2"]
+        flag["segment_overrides"] = overrides
+        if identity_overrides is not None:
+            flag["identity_overrides"] = identity_overrides
+        snapshot_file.write_text(json.dumps(state), encoding="utf-8")
+        return repository
+
+    PILOT = {"id": 47, "name": "pilot", "enabled": True, "priority": 0, "precedence_review": None,
+             "rule": {"type": "ALL", "conditions": [{"property": "pilot", "operator": "EQUAL", "value": "true"}]}}
+
+    def test_competing_pilot_override_recommends_hold(self):
+        repository = self.with_overrides(self.repo("existing-checkout"), [self.PILOT])
+        result = self.plan(repository, ROLLOUT_REQUEST, exit_code=2)
+        self.assertEqual(result["status"], "hold_recommended")
+        self.assertEqual(result["steps"], [])
+        self.assertEqual(result["missing_facts"], [])
+        self.assertEqual(result["hold"]["reason_code"], "override_precedence")
+        self.assertEqual(result["hold"]["override_ids"], [47])
+        self.assertIn("override 47 (pilot)", result["hold"]["reason"])
+        self.assertTrue(result["hold"]["question"].strip())
+        self.assertTrue(any(item["source"].startswith("flagsmith-percentage-rollout/SKILL.md:")
+                            for item in result["hold"]["evidence"]))
+        self.assertEqual(result["loaded_instructions"], [ROLLOUT])
+
+    def test_identity_overrides_recommend_hold(self):
+        repository = self.with_overrides(self.repo("existing-checkout"), [], identity_overrides=[{"identifier": "acct-1"}])
+        result = self.plan(repository, ROLLOUT_REQUEST, exit_code=2)
+        self.assertEqual(result["status"], "hold_recommended")
+        self.assertEqual(result["hold"]["override_ids"], [])
+        self.assertIn("identity override", result["hold"]["reason"])
+
+    def test_own_rollout_segment_or_reviewed_or_disabled_override_still_plans(self):
+        own = {"id": 45, "name": "rollout-f57-e7", "enabled": True, "priority": 0, "precedence_review": None,
+               "rule": {"type": "ALL", "conditions": [{"property": "$.identity.identifier",
+                                                         "operator": "PERCENTAGE_SPLIT", "value": "10"}]}}
+        cases = {
+            "own rollout": [own],
+            "reviewed": [{**self.PILOT, "precedence_review": "Pilot keeps priority 0; rollout applies to everyone else."}],
+            "disabled": [{**self.PILOT, "enabled": False}],
+        }
+        for name, overrides in cases.items():
+            with self.subTest(case=name):
+                repository = self.workspace / name.replace(" ", "-")
+                shutil.copytree(FIXTURES / "existing-checkout", repository)
+                result = self.plan(self.with_overrides(repository, overrides), ROLLOUT_REQUEST)
+                self.assert_plan(result, [ROLLOUT], SKIP_EXISTING)
+                self.assertNotIn("hold", result)
+
+    def test_hold_markdown_names_the_override(self):
+        repository = self.with_overrides(self.repo("existing-checkout"), [self.PILOT])
+        completed = subprocess.run([sys.executable, "-B", str(ROUTE), "--repository", str(repository),
+                                    "--request", ROLLOUT_REQUEST, "--format", "markdown"],
+                                   capture_output=True, text=True, check=False)
+        self.assertEqual(completed.returncode, 2, completed.stderr)
+        self.assertIn("## Hold recommended", completed.stdout)
+        self.assertIn("override 47 (pilot)", completed.stdout)
+
     def test_missing_target_environment_requests_clarification(self):
         result = self.plan(
             self.repo("existing-checkout"), "Roll out the new checkout to 10%", exit_code=2,

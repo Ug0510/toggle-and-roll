@@ -202,7 +202,7 @@ class DrillTests(unittest.TestCase):
             self.assertEqual(first[field], assisted[field])
         self.assertEqual(first["tickets"][0]["evidence"], assisted["tickets"][0]["evidence"])
         self.assertEqual(first["tickets"][0]["proposal"], None)
-        self.assertEqual(set(assisted["tickets"][0]["proposal"]), {"steps", "missing_facts"})
+        self.assertEqual(set(assisted["tickets"][0]["proposal"]), {"status", "steps", "missing_facts", "hold"})
         self.assertEqual(self.state(sample[0])["tickets"][0]["proposal"], assisted["tickets"][0]["proposal"])
         for view in (first, reversed_order, assisted):
             self.assertFalse(view["tickets"][1]["available"])
@@ -212,7 +212,7 @@ class DrillTests(unittest.TestCase):
         assisted_second = self.apply(sample[2], 1)["tickets"][1]
         self.assertEqual(manual_second["evidence"], assisted_second["evidence"])
         self.assertIsNone(manual_second["proposal"])
-        self.assertEqual(set(assisted_second["proposal"]), {"steps", "missing_facts"})
+        self.assertEqual(set(assisted_second["proposal"]), {"status", "steps", "missing_facts", "hold"})
 
     def test_both_correct_actions_emit_one_conversion_in_either_order(self):
         self.order.extend([0, 1])

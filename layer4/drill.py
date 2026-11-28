@@ -199,7 +199,7 @@ class Drill:
                              for fixture in fixtures]}
         for ticket in state["tickets"]:
             proposal = self.fixtures.proposal(ticket["fixture"])
-            ticket["proposal"] = {field: proposal[field] for field in ("steps", "missing_facts")}
+            ticket["proposal"] = {field: proposal.get(field) for field in ("status", "steps", "missing_facts", "hold")}
         self.store.create(token_digest(token), state)
         return token, state["identity"]
 

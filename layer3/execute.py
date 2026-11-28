@@ -59,6 +59,24 @@ def is_evaluation_fixture(feature):
     return isinstance(feature, str) and EVALUATION_FIXTURE.fullmatch(feature) is not None
 
 
+LABELS = {FEATURE_FLAGS: "Feature Flags", PERCENTAGE_ROLLOUT: "Percentage Rollout"}
+
+
+def skill_order_problem(skills, *, existing=False):
+    """Explain exactly why a submitted skill order cannot run, instead of a generic refusal."""
+    extras = [skill.removeprefix("flagsmith-").replace("-", " ").title() for skill in skills if skill not in LABELS]
+    if extras:
+        return (f"Remove {', '.join(extras)}: this executor applies only Feature Flags (when the flag is missing) "
+                "followed by Percentage Rollout. Discovery and SDK checks are planning steps already covered by the shown evidence.")
+    if PERCENTAGE_ROLLOUT not in skills:
+        return "Add Percentage Rollout: it writes the 10% signed-in audience rule."
+    if list(skills) == [PERCENTAGE_ROLLOUT, FEATURE_FLAGS]:
+        return "Put Feature Flags before Percentage Rollout: a flag must exist before it can be rolled out."
+    if existing and FEATURE_FLAGS in skills:
+        return "The flag already exists. Remove Feature Flags and keep only Percentage Rollout."
+    return "Use Percentage Rollout alone, or Feature Flags then Percentage Rollout when the flag is missing."
+
+
 def normalize(target, skills, *, evaluation_fixture=False, project=None):
     if not isinstance(target, dict) or not isinstance(skills, (list, tuple)):
         raise SkillError("Provide a target object and an ordered skill list.")
@@ -79,7 +97,9 @@ def normalize(target, skills, *, evaluation_fixture=False, project=None):
             or skills not in ((PERCENTAGE_ROLLOUT,), (FEATURE_FLAGS, PERCENTAGE_ROLLOUT))
             or (not project and feature == EXISTING_FEATURE and FEATURE_FLAGS in skills)
             or rollout.percentage(target.get("percentage")) != PERCENTAGE):
-        raise SkillError("Only the evaluated 10% checkout workflows are supported.")
+        raise SkillError(skill_order_problem(skills, existing=(not project and feature == EXISTING_FEATURE))
+                         if supported_feature and rollout.percentage(target.get("percentage")) == PERCENTAGE
+                         else "Only the evaluated 10% checkout workflows are supported.")
     return Workflow(origin, project_id, ENVIRONMENT, feature, PERCENTAGE, skills, project)
 
 

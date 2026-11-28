@@ -166,12 +166,20 @@ function renderTicket() {
   byId("repository-code").textContent = evidence.repo_source ?? "";
   renderOverrides(evidence.overrides);
 
-  const steps = session.arm === "assisted" ? ticket.proposal?.steps ?? [] : [];
+  const assisted = session.arm === "assisted";
+  const steps = assisted ? ticket.proposal?.steps ?? [] : [];
+  const hold = assisted ? ticket.proposal?.hold ?? null : null;
   const proposal = byId("proposal");
-  proposal.hidden = steps.length === 0;
-  proposal.open = false;
+  proposal.hidden = steps.length === 0 && !hold;
+  proposal.open = Boolean(hold);
   const reasons = byId("proposal-reasons");
   reasons.replaceChildren();
+  if (hold) {
+    const item = document.createElement("li");
+    item.className = "hold-suggestion";
+    item.textContent = `Suggested: Hold · ${hold.reason} ${hold.question}`;
+    reasons.append(item);
+  }
   for (const step of steps) {
     const item = document.createElement("li");
     item.textContent = `${skillLabel(step.skill_id)} · ${step.reason}`;
@@ -182,7 +190,11 @@ function renderTicket() {
   for (const skill of catalog.values()) {
     picker.add(new Option(skillLabel(skill.id), skill.id));
   }
-  reason.value = "";
+  reason.value = hold ? hold.reason_code : "";
+  if (hold && hold.override_ids?.length) {
+    const cited = document.querySelector(`input[name=override][value="${hold.override_ids[0]}"]`);
+    if (cited) cited.checked = true;
+  }
   renderSkills();
   byId("ticket").hidden = false;
   byId("ticket-title").focus();

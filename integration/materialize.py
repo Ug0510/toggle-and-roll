@@ -39,6 +39,10 @@ SOURCE_PATTERNS = (
     "website/public/assets/dm-sans-license.txt",
     "real_simulater_testing/sandbox.py", "real_simulater_testing/http_smoke.py",
     "real_simulater_testing/test_sandbox.py",
+    "real_simulater_testing/launch_pilot/*.py", "real_simulater_testing/launch_pilot/protocol*.json",
+    "real_simulater_testing/kaggle/profiles.py", "real_simulater_testing/kaggle/privacy.py",
+    "real_simulater_testing/kaggle/pilot.py", "real_simulater_testing/kaggle/operator.py",
+    "real_simulater_testing/kaggle/practice.py",
 )
 
 

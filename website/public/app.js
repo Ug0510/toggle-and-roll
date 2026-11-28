@@ -154,6 +154,7 @@ function displayPlan(plan) {
   const statuses = {
     planned: "Plan ready",
     needs_clarification: "Needs clarification",
+    hold_recommended: "Hold recommended",
     unrelated: "Outside scope"
   };
   const status = statuses[plan.status] || "Router response";
@@ -177,7 +178,11 @@ function displayPlan(plan) {
     plan.steps.forEach((step, index) => steps.append(orderedStep(step, index)));
     fragment.append(steps);
   }
-  if (plan.missing_facts.length) {
+  if (plan.hold) {
+    fragment.append(make("h4", "Don't touch this yet.", "result-subhead"));
+    fragment.append(make("p", plan.hold.reason, "plan-why"));
+    fragment.append(make("p", "Ask the owner: " + plan.hold.question, "result-message"));
+  } else if (plan.missing_facts.length) {
     fragment.append(make("h4", "The router needs more information.", "result-subhead"));
     const missing = listOf(plan.missing_facts, item => document.createTextNode(item.question || item.fact));
     missing.className = "missing-list";
@@ -198,7 +203,7 @@ function displayPlan(plan) {
   raw.append(make("pre", JSON.stringify(plan, null, 2), "raw-plan"));
   fragment.append(raw);
   output.replaceChildren(fragment);
-  announcement.textContent = status + ". " + count + " ordered steps.";
+  announcement.textContent = status + ". " + (count === 1 ? "1 ordered step." : count + " ordered steps.");
   byId("jump-to-steps").textContent = count ? "View " + count + (count === 1 ? " suggested step ↓" : " suggested steps ↓") : "View planner response ↓";
 }
 
