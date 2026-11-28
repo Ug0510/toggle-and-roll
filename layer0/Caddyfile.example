@@ -1,0 +1,9 @@
+flagsmith.example.com {
+	@internal path /admin /admin/* /processor /processor/* /health/metrics /health/metrics/* /metrics /metrics/*
+	respond @internal 404
+	@bootstrap path /api/v1/users/init /api/v1/users/init/* /api/v1/users/config/init /api/v1/users/config/init/*
+	respond @bootstrap 404
+
+	header Strict-Transport-Security "max-age=86400"
+	reverse_proxy 127.0.0.1:18080
+}

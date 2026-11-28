@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "id": "flagsmith-flag-cleanup",
+  "capabilities": [
+    "flag-cleanup",
+    "archive-feature"
+  ],
+  "prerequisites": [
+    "Flagsmith CLI v2 and Toggle & Roll preflight",
+    "Explicit origin, numeric project ID, exact environment and scoped credentials"
+  ],
+  "dependencies": [
+    "flagsmith-project-discovery",
+    "flagsmith-feature-flags"
+  ],
+  "inputs": {
+    "origin": {
+      "type": "string",
+      "required": true
+    },
+    "project_id": {
+      "type": "integer",
+      "required": true
+    },
+    "environment": {
+      "type": "string",
+      "required": true
+    },
+    "environment_class": {
+      "type": "string",
+      "required": true
+    },
+    "feature": {
+      "type": "string",
+      "required": true
+    },
+    "final_behavior": {
+      "type": "string",
+      "required": true
+    },
+    "repository": {
+      "type": "string",
+      "required": false
+    },
+    "approval": {
+      "type": "object",
+      "required": false
+    }
+  },
+  "outputs": [
+    "status",
+    "target",
+    "plan",
+    "applied_changes",
+    "verification",
+    "rollback"
+  ],
+  "completion_criteria": [
+    "Project-wide dependencies and code-reference coverage reviewed",
+    "Archive status and metadata read back, with code tests or a configuration-only limitation",
+    "Protected writes have exact human authorization"
+  ],
+  "execution": {
+    "mode": "guided",
+    "entrypoint": "SKILL.md",
+    "supports_plan": true,
+    "writes": "approved project feature archive and reviewed application cleanup"
+  }
+}

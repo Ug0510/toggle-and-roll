@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "id": "flagsmith-sdk-integration",
+  "capabilities": ["sdk-integration", "sdk-evaluation", "application-fallback"],
+  "prerequisites": ["Readable application and selected runtime", "Flagsmith SDK environment key from trusted configuration", "Known flag and explicit target environment for live verification"],
+  "dependencies": ["flagsmith-project-discovery"],
+  "inputs": {
+    "repository_root": {"type": "string", "required": true},
+    "origin": {"type": "string", "required": true},
+    "environment": {"type": "string", "required": true},
+    "feature": {"type": "string", "required": true},
+    "fallback": {"type": "object", "required": true},
+    "approval": {"type": "object", "required": false}
+  },
+  "outputs": ["status", "target", "planned_or_applied_changes", "verification", "rollback"],
+  "completion_criteria": ["Correct client package and trust boundary", "Application evaluates known live state and both missing and outage behavior", "Browser evidence recorded when in scope", "Production writes require separate scoped approval"],
+  "execution": {"mode": "guided", "entrypoint": "SKILL.md", "supports_plan": true, "writes": "application source and dependency lockfile within the requested integration"}
+}

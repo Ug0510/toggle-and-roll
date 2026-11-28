@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "id": "flagsmith-percentage-rollout",
+  "capabilities": ["percentage-rollout", "sticky-identity-assignment"],
+  "prerequisites": ["Explicit Flagsmith origin, project ID and environment", "Flagsmith CLI v2", "Existing standard flag with disabled fallback and stable app identity"],
+  "dependencies": ["flagsmith-segmentation"],
+  "inputs": {
+    "origin": {"type": "string", "required": true},
+    "project_id": {"type": "integer", "required": true},
+    "environment": {"type": "string", "required": true},
+    "environment_class": {"type": "string", "required": true},
+    "feature": {"type": "string", "required": true},
+    "percentage": {"type": "number", "required": true},
+    "approval": {"type": "object", "required": false}
+  },
+  "outputs": ["status", "target", "plan", "plan_sha256", "commands", "readback", "verification", "rollback"],
+  "completion_criteria": ["Actual rule and override read back", "Anonymous fallback and stable identity samples verified", "Both signed-in outcomes observed at intermediate percentages or the expected single outcome at 0% and 100%", "Application tests passed or limitation named", "Protected writes require scoped operator approval"],
+  "execution": {"mode": "scripted", "entrypoint": "toggle-roll rollout", "supports_plan": true, "writes": "feature-specific project segment and selected environment override"}
+}

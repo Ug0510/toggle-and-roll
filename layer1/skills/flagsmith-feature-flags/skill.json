@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "id": "flagsmith-feature-flags",
+  "capabilities": [
+    "feature-flags",
+    "boolean-gate"
+  ],
+  "prerequisites": [
+    "Flagsmith CLI v2 and Toggle & Roll preflight",
+    "Explicit origin, numeric project ID, exact environment and scoped credentials"
+  ],
+  "dependencies": [
+    "flagsmith-sdk-integration"
+  ],
+  "inputs": {
+    "origin": {
+      "type": "string",
+      "required": true
+    },
+    "project_id": {
+      "type": "integer",
+      "required": true
+    },
+    "environment": {
+      "type": "string",
+      "required": true
+    },
+    "environment_class": {
+      "type": "string",
+      "required": true
+    },
+    "feature": {
+      "type": "string",
+      "required": true
+    },
+    "enabled": {
+      "type": "boolean",
+      "required": true
+    },
+    "approval": {
+      "type": "object",
+      "required": false
+    }
+  },
+  "outputs": [
+    "status",
+    "target",
+    "plan",
+    "applied_changes",
+    "verification",
+    "rollback"
+  ],
+  "completion_criteria": [
+    "Exact feature and environment default verified",
+    "SDK state and application fallback verified or unavailable evidence named",
+    "Protected writes have exact human authorization"
+  ],
+  "execution": {
+    "mode": "guided",
+    "entrypoint": "SKILL.md",
+    "supports_plan": true,
+    "writes": "disabled project feature definition if absent and selected environment default"
+  }
+}

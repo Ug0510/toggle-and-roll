@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "id": "flagsmith-environment-management",
+  "capabilities": [
+    "environment-management",
+    "environment-settings"
+  ],
+  "prerequisites": [
+    "Flagsmith CLI v2 and Toggle & Roll preflight",
+    "Explicit origin, numeric project ID, exact environment and scoped credentials"
+  ],
+  "dependencies": [],
+  "inputs": {
+    "origin": {
+      "type": "string",
+      "required": true
+    },
+    "project_id": {
+      "type": "integer",
+      "required": true
+    },
+    "environment": {
+      "type": "string",
+      "required": true
+    },
+    "environment_class": {
+      "type": "string",
+      "required": true
+    },
+    "operation": {
+      "type": "string",
+      "required": true
+    },
+    "settings": {
+      "type": "object",
+      "required": false
+    },
+    "approval": {
+      "type": "object",
+      "required": false
+    }
+  },
+  "outputs": [
+    "status",
+    "target",
+    "plan",
+    "applied_changes",
+    "verification",
+    "rollback"
+  ],
+  "completion_criteria": [
+    "Exact project and target resolved",
+    "Requested settings and metadata read back with stable environment identity for updates",
+    "Protected writes have exact human authorization"
+  ],
+  "execution": {
+    "mode": "guided",
+    "entrypoint": "SKILL.md",
+    "supports_plan": true,
+    "writes": "approved environment creation or requested settings within the selected project"
+  }
+}

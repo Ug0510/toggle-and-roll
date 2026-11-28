@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "id": "flagsmith-security-audit",
+  "capabilities": ["security-audit", "credential-boundary-review", "management-access-verification"],
+  "prerequisites": ["Permission to review the repository or deployment", "Python 3.10+ for the credential scan", "Exact owned origin and project for optional network probes"],
+  "dependencies": ["flagsmith-project-discovery"],
+  "inputs": {
+    "repository_root": {"type": "string", "required": true},
+    "origin": {"type": "string", "required": false},
+    "project_id": {"type": "integer", "required": false}
+  },
+  "outputs": ["status", "scope", "findings", "verification", "unverified_checks"],
+  "completion_criteria": ["Public and secret keys distinguished", "Findings cite locations without values", "Observed access posture and unavailable evidence distinguished", "No repository, token or infrastructure changes"],
+  "execution": {"mode": "guided", "entrypoint": "SKILL.md", "supports_plan": true, "writes": "none"}
+}

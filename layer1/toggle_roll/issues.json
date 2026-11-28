@@ -1,0 +1,243 @@
+[
+  {
+    "id": "L1-AUTH-01",
+    "capabilities": [
+      "*"
+    ],
+    "sdk": "any",
+    "versions": [],
+    "symptoms": "CLI returns 401 or no credential for a self-hosted origin.",
+    "signatures": [
+      "401 unauthorized",
+      "self-hosted credential no API key"
+    ],
+    "cause": "CLI management credentials are selected by host; an SDK key cannot authenticate management operations.",
+    "applicability": "CLI v2 self-hosted with an organisation key.",
+    "diagnostic": "View auth status and check the resolved URL and credential source, without dumping the key.",
+    "resolution": "Use the origin-specific FLAGSMITH_API_KEY variable and the organisation scoped to the requested project.",
+    "risk": "A more privileged key broadens access.",
+    "verification": "List the intended project and verify an anonymous management GET is denied.",
+    "source": "https://github.com/Flagsmith/flagsmith/issues/7205",
+    "support": "https://docs.flagsmith.com/getting-started/run-locally-with-a-coding-agent",
+    "verified_on": "2026-11-27",
+    "confidence": "high",
+    "status": "verified"
+  },
+  {
+    "id": "L1-CLI-02",
+    "capabilities": [
+      "feature-flags",
+      "segmentation",
+      "percentage-rollout",
+      "flag-cleanup",
+      "environment-management",
+      "migration"
+    ],
+    "sdk": "cli",
+    "versions": [
+      "2.0.0"
+    ],
+    "symptoms": "Mutation help has no dry-run flag; an invented option exits 2.",
+    "signatures": [
+      "unknown flag dry-run",
+      "exit code command rules"
+    ],
+    "cause": "The installed command does not implement native dry-run.",
+    "applicability": "Flagsmith CLI 2.0.0 mutations.",
+    "diagnostic": "Check the exact leaf command's --help.",
+    "resolution": "Use read-only inspection and a locally reviewed plan, then the verified CLI write.",
+    "risk": "Treating a live write as a preview can change shared state.",
+    "verification": "Assert planning executed no mutation and compare pre/post state.",
+    "source": "https://github.com/Flagsmith/flagsmith-cli/tree/v2.0.0/internal/cmd",
+    "support": "https://flagsmith.github.io/flagsmith-cli/segment/create/",
+    "verified_on": "2026-11-27",
+    "confidence": "high",
+    "status": "verified"
+  },
+  {
+    "id": "L1-META-03",
+    "capabilities": [
+      "segmentation",
+      "percentage-rollout",
+      "flag-cleanup",
+      "environment-management",
+      "safe-rollback"
+    ],
+    "sdk": "cli",
+    "versions": [
+      "2.0.0",
+      "2.295.2"
+    ],
+    "symptoms": "A metadata-bearing resource changes metadata when an unrelated field is edited.",
+    "signatures": [
+      "metadata cleared missing after update",
+      "metadata archive environment segment"
+    ],
+    "cause": "The pinned serializers default omitted metadata to an empty list and update the associated rows.",
+    "applicability": "Server 2.295.2 environment, feature or segment update payload omits metadata.",
+    "diagnostic": "Read the full tagged resource via the management API and inspect metadata before using a curated CLI update.",
+    "resolution": "Use a tested metadata-preserving PATCH or limit the CLI mutation to resources with empty metadata.",
+    "risk": "Lost metadata can break classification or integrations.",
+    "verification": "Compare full metadata as well as the changed field.",
+    "source": "https://github.com/Flagsmith/flagsmith/blob/v2.295.2/api/metadata/serializers.py",
+    "support": "https://github.com/Flagsmith/flagsmith/blob/v2.295.2/api/segments/serializers.py",
+    "verified_on": "2026-11-27",
+    "confidence": "source-backed",
+    "status": "documented"
+  },
+  {
+    "id": "L1-SDK-04",
+    "capabilities": [
+      "sdk-integration",
+      "security-audit",
+      "project-discovery"
+    ],
+    "sdk": "browser",
+    "versions": [],
+    "symptoms": "Cross-origin SDK requests hang or report CORS despite healthy HTTPS.",
+    "signatures": [
+      "cors access-control-allow-origin browser",
+      "cross-origin request blocked"
+    ],
+    "cause": "The live self-hosted API allows configured origins and the app origin is absent.",
+    "applicability": "An app on another origin uses the self-hosted client SDK directly.",
+    "diagnostic": "Check the app-origin preflight using X-Environment-Key and inspect the CORS response.",
+    "resolution": "Use an existing same-origin backend, or obtain approval for the specific origin allowlist entry.",
+    "risk": "Allowing every origin broadens API visibility.",
+    "verification": "Test from the actual app origin and distinguish success from fallback.",
+    "source": "https://github.com/Flagsmith/flagsmith/blob/v2.295.2/api/app/settings/common.py",
+    "support": "https://docs.flagsmith.com/integrating-with-flagsmith/sdks/client-side-sdks/javascript",
+    "verified_on": "2026-11-27",
+    "confidence": "high",
+    "status": "verified"
+  },
+  {
+    "id": "L1-SDK-05",
+    "capabilities": [
+      "sdk-integration",
+      "feature-flags",
+      "remote-configuration",
+      "migration"
+    ],
+    "sdk": "any",
+    "versions": [],
+    "symptoms": "A false or default value is returned for a missing flag or unreachable endpoint.",
+    "signatures": [
+      "fallback false missing flag cache",
+      "sdk timeout network default"
+    ],
+    "cause": "Missing-flag and transport behavior differ between SDKs; some return a default object.",
+    "applicability": "SDK returned value may come from configured cache or fallback.",
+    "diagnostic": "Compare one known enabled flag and an intentionally absent flag, then run a controlled failure test.",
+    "resolution": "Preserve existing product defaults and explicitly handle API and missing-feature errors in the installed SDK.",
+    "risk": "A default result can be mistaken for healthy integration.",
+    "verification": "Assert both live readback and the unavailable/missing fallback paths.",
+    "source": "https://github.com/Flagsmith/flagsmith/issues/7205",
+    "support": "https://docs.flagsmith.com/integrating-with-flagsmith/sdks/server-side",
+    "verified_on": "2026-11-27",
+    "confidence": "source-backed",
+    "status": "documented"
+  },
+  {
+    "id": "L1-EXP-06",
+    "capabilities": [
+      "ab-experimentation"
+    ],
+    "sdk": "any",
+    "versions": [
+      "2.295.2"
+    ],
+    "symptoms": "Experiment results are blank, stale, or the refresh endpoint is throttled.",
+    "signatures": [
+      "collecting results exposure 429 refresh",
+      "experiment results missing conversions"
+    ],
+    "cause": "Events require matching identity and the correct ingestion base. Compute runs asynchronously and POST refresh has a cooldown.",
+    "applicability": "Native experiment is running and the environment warehouse is connected.",
+    "diagnostic": "Read status and event delivery. Confirm flags at /api/v1/ and built-in events at /api/ with a matching ID.",
+    "resolution": "Flush the SDK, request one refresh, and poll GET until results become current. Compare UI rows with synthetic evidence.",
+    "risk": "Repeated POST refresh is throttled; re-sending traffic changes the sample.",
+    "verification": "Check variant exposure and conversion counts and the compute error marker.",
+    "source": "https://github.com/Flagsmith/flagsmith/blob/v2.295.2/api/experimentation/views.py",
+    "support": "https://docs.flagsmith.com/experimentation/set-up-with-a-coding-agent",
+    "verified_on": "2026-11-27",
+    "confidence": "high",
+    "status": "verified"
+  },
+  {
+    "id": "L1-ROLL-07",
+    "capabilities": [
+      "segmentation",
+      "percentage-rollout",
+      "safe-rollback"
+    ],
+    "sdk": "any",
+    "versions": [],
+    "symptoms": "Previously selected customers switch groups after a rollout change.",
+    "signatures": [
+      "percentage cohorts changed identity segment",
+      "rollout sticky assignment different"
+    ],
+    "cause": "A new segment or a changed identifier changes deterministic assignment.",
+    "applicability": "The rollout is based on stable Flagsmith identities.",
+    "diagnostic": "Compare old and new segment IDs and the identifier source, then inspect other environment references.",
+    "resolution": "Preserve the existing segment and identity when adjusting the threshold. Refuse changes that would affect another environment without review.",
+    "risk": "Edits can change audiences in every referencing environment.",
+    "verification": "Replay selected identities and verify the new rule and unchanged fallback.",
+    "source": "https://docs.flagsmith.com/managing-flags/rollout/rollout-by-percentage",
+    "support": "https://github.com/Flagsmith/flagsmith/tree/v2.295.2/api/segments",
+    "verified_on": "2026-11-27",
+    "confidence": "source-backed",
+    "status": "documented"
+  },
+  {
+    "id": "L1-MIG-08",
+    "capabilities": [
+      "migration"
+    ],
+    "sdk": "any",
+    "versions": [],
+    "symptoms": "Transfer loses target overrides or cannot represent source targeting.",
+    "signatures": [
+      "migration import missing segment override collision"
+    ],
+    "cause": "Native import transfers parts of flag state and destructive overwrite can remove target-specific behavior.",
+    "applicability": "Source rules, SDK credentials, or targets use features unsupported by the selected transfer.",
+    "diagnostic": "Compare typed inventory and representative identity evaluation before staging changes.",
+    "resolution": "Stage in an empty approved target or keep collisions and report unsupported semantics. Keep the source provider authoritative until parity.",
+    "risk": "Destructive overwrite removes target overrides.",
+    "verification": "Compare source and staging defaults, values, and representative cohorts.",
+    "source": "https://docs.flagsmith.com/administration-and-security/data-management/bulk-import-and-export",
+    "support": "https://github.com/Flagsmith/flagsmith/blob/v2.295.2/api/features/import_export/services.py",
+    "verified_on": "2026-11-27",
+    "confidence": "source-backed",
+    "status": "documented"
+  },
+  {
+    "id": "L1-CLONE-09",
+    "capabilities": [
+      "environment-management",
+      "migration"
+    ],
+    "sdk": "cli",
+    "versions": [
+      "2.0.0",
+      "2.295.2"
+    ],
+    "symptoms": "An environment clone does not preserve per-identity behavior or warehouse settings.",
+    "signatures": [
+      "clone missing identities overrides warehouse keys"
+    ],
+    "cause": "The clone copies selected non-identity feature states and generates a new client key.",
+    "applicability": "Pinned self-hosted Flagsmith environment clone.",
+    "diagnostic": "Inventory identity overrides, server-side keys and warehouse before proposing clone.",
+    "resolution": "Use clone only for reviewed compatible state and configure missing dependencies separately.",
+    "risk": "Consumers could silently evaluate a different environment.",
+    "verification": "Verify the new environment ID, configuration and representative evaluations.",
+    "source": "https://github.com/Flagsmith/flagsmith/blob/v2.295.2/api/environments/tasks.py",
+    "support": "https://github.com/Flagsmith/flagsmith/blob/v2.295.2/api/environments/models.py",
+    "verified_on": "2026-11-27",
+    "confidence": "source-backed",
+    "status": "documented"
+  }
+]

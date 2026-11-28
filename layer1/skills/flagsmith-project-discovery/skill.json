@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "id": "flagsmith-project-discovery",
+  "capabilities": ["project-discovery", "repository-inventory", "provider-inventory"],
+  "prerequisites": ["Readable repository root", "Python 3.11+ for the inventory helper", "Flagsmith CLI v2 and scoped credentials for optional remote reads"],
+  "dependencies": [],
+  "inputs": {
+    "repository_root": {"type": "string", "required": true},
+    "origin": {"type": "string", "required": false},
+    "project_id": {"type": "integer", "required": false}
+  },
+  "outputs": ["status", "packages", "evidence", "flag_providers", "remote_scope", "unknowns"],
+  "completion_criteria": ["Repository boundaries and runtime evidence identified", "Provider call sites, fallback and identity traced where applicable", "Remote scope verified or marked unavailable", "No secrets emitted or state modified"],
+  "execution": {"mode": "guided", "entrypoint": "SKILL.md", "supports_plan": true, "writes": "none"}
+}

@@ -1,0 +1,12 @@
+{
+  "name": "toggle-roll-sdk-test-node",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node app.mjs"
+  },
+  "dependencies": {
+    "@flagsmith/nodejs": "9.5.0"
+  }
+}

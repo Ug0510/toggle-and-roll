@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "id": "flagsmith-migration",
+  "capabilities": ["flag-migration", "provider-migration", "staged-evaluation-parity"],
+  "prerequisites": ["Source configuration or application and target Flagsmith access", "Source and target behavior can be observed", "Scoped approval for applying a reviewed migration"],
+  "dependencies": ["flagsmith-project-discovery", "flagsmith-sdk-integration", "flagsmith-feature-flags"],
+  "inputs": {
+    "source": {"type": "object", "required": true},
+    "target": {"type": "object", "required": true},
+    "stage": {"type": "string", "required": true},
+    "approval": {"type": "object", "required": false}
+  },
+  "outputs": ["status", "target", "mapping", "conflicts", "planned_or_applied_changes", "parity", "rollback"],
+  "completion_criteria": ["Source semantics and unsupported mappings recorded", "Existing destination conflicts handled without implicit overwrite", "Application parity verified before cutover", "Prior provider and rollback preserved"],
+  "execution": {"mode": "guided", "entrypoint": "SKILL.md", "supports_plan": true, "writes": "approved staging features, flags or import and requested application integration"}
+}

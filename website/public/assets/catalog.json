@@ -1,0 +1,139 @@
+[
+  {
+    "id": "flagsmith-project-discovery",
+    "name": "Project Discovery",
+    "summary": "Inventory an unfamiliar repository for Flagsmith work. Use to identify application runtimes, flag providers, integration points, identity sources, and reachable Flagsmith projects before planning changes.",
+    "use_case": "Map a new repository’s flag usage and authentication paths.",
+    "capabilities": [
+      "project-discovery",
+      "repository-inventory",
+      "provider-inventory"
+    ],
+    "documentation": "https://toggleandroll.udit-gupta.com/docs.html#flagsmith-project-discovery"
+  },
+  {
+    "id": "flagsmith-sdk-integration",
+    "name": "SDK Integration",
+    "summary": "Integrate the Flagsmith SDK into an application and verify real flag evaluation, identity handling, and failure fallback. Use when adding or repairing an app-side Flagsmith integration.",
+    "use_case": "Add the SDK to a Python or Node application with a predictable fallback.",
+    "capabilities": [
+      "sdk-integration",
+      "sdk-evaluation",
+      "application-fallback"
+    ],
+    "documentation": "https://toggleandroll.udit-gupta.com/docs.html#flagsmith-sdk-integration"
+  },
+  {
+    "id": "flagsmith-feature-flags",
+    "name": "Feature Flags",
+    "summary": "Create a disabled Flagsmith feature gate, change its enabled state in one environment, and verify the application's fallback. Use for boolean release gates, kill switches, and simple feature toggles.",
+    "use_case": "Create a checkout switch with a disabled default.",
+    "capabilities": [
+      "feature-flags",
+      "boolean-gate"
+    ],
+    "documentation": "https://toggleandroll.udit-gupta.com/docs.html#flagsmith-feature-flags"
+  },
+  {
+    "id": "flagsmith-remote-configuration",
+    "name": "Remote Configuration",
+    "summary": "Update a Flagsmith remote configuration value with the application's expected type and fallback. Use for configurable limits, copy, modes, booleans, and validated JSON settings.",
+    "use_case": "Change a search page size without deploying new code.",
+    "capabilities": [
+      "remote-configuration",
+      "typed-flag-values"
+    ],
+    "documentation": "https://toggleandroll.udit-gupta.com/docs.html#flagsmith-remote-configuration"
+  },
+  {
+    "id": "flagsmith-segmentation",
+    "name": "Segmentation",
+    "summary": "Target a Flagsmith flag to an identified audience using traits and segment overrides. Use when eligibility depends on account attributes, a beta cohort, or identity context.",
+    "use_case": "Show a feature only to accounts with a trusted enterprise trait.",
+    "capabilities": [
+      "segmentation",
+      "trait-targeting"
+    ],
+    "documentation": "https://toggleandroll.udit-gupta.com/docs.html#flagsmith-segmentation"
+  },
+  {
+    "id": "flagsmith-percentage-rollout",
+    "name": "Percentage Rollout",
+    "summary": "Release an existing Flagsmith feature gradually with a sticky percentage of identified users, change a staged rollout threshold, and verify the cohorts and fallback. Use for canaries and phased feature release. Use experimentation for measuring A/B outcomes.",
+    "use_case": "Release to 10% of signed-in customers and verify stable assignment.",
+    "capabilities": [
+      "percentage-rollout",
+      "sticky-identity-assignment"
+    ],
+    "documentation": "https://toggleandroll.udit-gupta.com/docs.html#flagsmith-percentage-rollout"
+  },
+  {
+    "id": "flagsmith-ab-experimentation",
+    "name": "A/B Experimentation",
+    "summary": "Plan, instrument, run, and verify a native Flagsmith A/B experiment with a multivariate flag, stable exposure and conversion events, and warehouse results. Use for hypotheses and outcome comparisons. Use percentage rollout for releasing a feature gradually without measuring an experiment.",
+    "use_case": "Assign two product experiences and reconcile a conversion metric.",
+    "capabilities": [
+      "native-ab-experiment",
+      "exposure-conversion-verification",
+      "experiment-result-readback"
+    ],
+    "documentation": "https://toggleandroll.udit-gupta.com/docs.html#flagsmith-ab-experimentation"
+  },
+  {
+    "id": "flagsmith-safe-rollback",
+    "name": "Safe Rollback",
+    "summary": "Restore a reviewed known-good Flagsmith state after a flag, remote configuration, or targeting change. Use when rollback must preserve concurrent or unrelated changes and verify recovered behavior.",
+    "use_case": "Read the current scope and restore the reviewed known-good state.",
+    "capabilities": [
+      "safe-rollback",
+      "known-good-restore"
+    ],
+    "documentation": "https://toggleandroll.udit-gupta.com/docs.html#flagsmith-safe-rollback"
+  },
+  {
+    "id": "flagsmith-flag-cleanup",
+    "name": "Flag Cleanup",
+    "summary": "Retire an obsolete Flagsmith gate by checking code references, removing the dead branch, and archiving the reviewed feature. Use for stale flag review and reversible cleanup.",
+    "use_case": "Find a retired branch and verify its removal before archiving its flag.",
+    "capabilities": [
+      "flag-cleanup",
+      "archive-feature"
+    ],
+    "documentation": "https://toggleandroll.udit-gupta.com/docs.html#flagsmith-flag-cleanup"
+  },
+  {
+    "id": "flagsmith-migration",
+    "name": "Migration",
+    "summary": "Stage a move from an existing flag source or provider to Flagsmith with evaluation parity and rollback. Use for legacy gates, provider or instance migrations, and feature import planning.",
+    "use_case": "Move a feature gate to Flagsmith while preserving existing behavior.",
+    "capabilities": [
+      "flag-migration",
+      "provider-migration",
+      "staged-evaluation-parity"
+    ],
+    "documentation": "https://toggleandroll.udit-gupta.com/docs.html#flagsmith-migration"
+  },
+  {
+    "id": "flagsmith-security-audit",
+    "name": "Security Audit",
+    "summary": "Audit Flagsmith credential exposure, client and server boundaries, flag-based authorization, and environment posture. Use for a read-only review of an owned application or self-hosted instance.",
+    "use_case": "Check credential boundaries and review targeting inputs.",
+    "capabilities": [
+      "security-audit",
+      "credential-boundary-review",
+      "management-access-verification"
+    ],
+    "documentation": "https://toggleandroll.udit-gupta.com/docs.html#flagsmith-security-audit"
+  },
+  {
+    "id": "flagsmith-environment-management",
+    "name": "Environment Management",
+    "summary": "Find, create, or update a Flagsmith environment with verified scope and safe settings. Use for test environment setup, renaming, descriptions, and SDK environment targeting.",
+    "use_case": "Compare environment configuration before promotion.",
+    "capabilities": [
+      "environment-management",
+      "environment-settings"
+    ],
+    "documentation": "https://toggleandroll.udit-gupta.com/docs.html#flagsmith-environment-management"
+  }
+]

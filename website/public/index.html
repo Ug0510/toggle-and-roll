@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f8ee">
+  <title>Toggle &amp; Roll — Feature flags for coding agents</title>
+  <meta name="description" content="Turn a release request into a Flagsmith plan. Try the live planner, explore twelve coding-agent skills, and inspect a verified checkout rollout.">
+  <meta property="og:title" content="Toggle &amp; Roll — You call the shots. We handle the rollout.">
+  <meta property="og:description" content="A coding-agent toolkit for planning, approving, and verifying Flagsmith releases.">
+  <meta property="og:type" content="website">
+  <link rel="canonical" href="https://toggleandroll.udit-gupta.com/">
+  <link rel="icon" type="image/svg+xml" href="/assets/switch.svg">
+  <link rel="preload" href="/assets/dm-sans.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="wordmark" href="#top" aria-label="Toggle & Roll home"><img src="/assets/switch.svg" width="36" height="28" alt="">Toggle <span>&amp;</span> Roll</a>
+      <nav aria-label="Main navigation"><a href="#planner">Planner</a><a href="#workflow">How it works</a><a href="#skills">Skills</a><a href="#evidence">Evidence</a></nav>
+      <a href="#install" class="button header-install">Install skills <span aria-hidden="true">↘</span></a>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero wrap" id="top" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="live-mark" aria-hidden="true"></span> Feature flags for coding agents</p>
+        <h1 id="hero-title">You call the shots.<br><span>We handle the rollout.</span></h1>
+        <p class="hero-description">Tell your coding agent what to release. Toggle &amp; Roll reads your project, picks the right Flagsmith skills, and brings you a plan to approve.</p>
+        <div class="actions"><a href="#planner" class="button primary">Try the planner <span aria-hidden="true">↗</span></a><a href="#demo" class="watch-link"><span class="play-mark" aria-hidden="true"></span> Watch demo</a></div>
+      </div>
+      <div class="hero-console" aria-label="Interactive checkout feature switch">
+        <div class="console-top"><span class="machine-label"><i class="small-track" aria-hidden="true"></i> Feature switch</span><span class="console-status"><i aria-hidden="true"></i> Staging preview</span></div>
+        <div class="console-stage">
+          <div class="orbit orbit-outer" aria-hidden="true"></div><div class="orbit orbit-inner" aria-hidden="true"></div>
+          <button class="mascot-button" type="button" role="switch" aria-label="New checkout preview" aria-checked="true" id="mascot-switch"><img fetchpriority="high" src="https://toggleandroll.udit-gupta.com/assets/mascot.webp" width="959" height="450" alt=""></button>
+        </div>
+        <div class="console-bottom"><div><span class="feature-key">checkout_v2</span><strong id="preview-value" aria-live="polite">New checkout</strong></div><div class="switch-choices" role="group" aria-label="Checkout preview"><button data-switch="off" type="button" aria-pressed="false">Off</button><button data-switch="on" type="button" aria-pressed="true">On</button></div></div>
+      </div>
+    </section>
+    <div class="spec-strip"><div class="wrap spec-inner"><a href="#install"><span class="mini-toggle" aria-hidden="true"></span> Codex staging run verified</a><a href="#skills"><span class="skill-mark" aria-hidden="true"></span> 12 specialist skills</a><a href="https://flagsmith.udit-gupta.com/"><span class="flag-mark" aria-hidden="true"></span> Powered by Flagsmith <span class="out" aria-hidden="true">↗</span></a></div></div>
+
+    <section id="planner" class="wrap section planner-section" aria-labelledby="planner-title">
+      <div class="section-intro"><div><p class="eyebrow"><span class="section-mark" aria-hidden="true"></span> Live planner</p><h2 id="planner-title">What's the release plan?</h2></div><p>Try a request against an example repository. The same read-only router that runs in your project builds the plan here.</p></div>
+      <div class="workbench">
+        <form id="planner-form" class="request-panel">
+          <div class="panel-title"><h3>Your request</h3><span class="mini-label">Input</span></div>
+          <label for="fixture">Example repository</label>
+          <select id="fixture" name="fixture"><option value="missing-checkout">Checkout · flag missing</option><option value="existing-checkout">Checkout · flag already exists</option><option value="checkout-and-search">Checkout and search</option></select>
+          <label for="request">What would you like to change?</label>
+          <textarea id="request" name="request" maxlength="480" rows="3" required>Roll out the new checkout to 10% of signed-in users in staging</textarea>
+          <div class="presets"><span>Try a request</span><button type="button" data-preset="checkout">Checkout rollout</button><button type="button" data-preset="search">Search page size</button></div>
+          <div class="request-action"><button type="submit" class="button primary" id="run-plan">Build plan <span aria-hidden="true">→</span></button><span class="read-only"><i aria-hidden="true"></i> Read-only</span></div>
+        </form>
+        <div class="result-panel">
+          <div class="panel-title"><h3>Release plan</h3><span class="mini-label" id="plan-state">Output</span></div>
+          <p id="plan-announcement" class="visually-hidden" role="status"></p>
+          <div id="plan-output" aria-busy="true"><p>Loading the checkout plan…</p></div>
+          <noscript>Enable JavaScript to run the live planner. You can also run it locally with the installer below.</noscript>
+        </div>
+      </div>
+    </section>
+
+    <section id="workflow" class="workflow section" aria-labelledby="workflow-title"><div class="wrap">
+      <div class="section-intro"><div><p class="eyebrow"><span class="section-mark" aria-hidden="true"></span> How it works</p><h2 id="workflow-title">From toggle to rollout.</h2></div><p>The <strong>toggle</strong> decides which experience the app serves. The <strong>rollout</strong> decides who gets it, when, and how you check it.</p></div>
+      <ol class="workflow-list">
+        <li><div class="workflow-art"><img src="https://toggleandroll.udit-gupta.com/assets/route.webp" width="124" height="107" alt="" loading="lazy"></div><h3>Route the request</h3><p>The master skill reads the code and flag inventory, orders the relevant skills, and asks for missing facts.</p></li>
+        <li><div class="workflow-art"><img src="https://toggleandroll.udit-gupta.com/assets/hold.webp" width="124" height="107" alt="" loading="lazy"></div><h3>Review the preview</h3><p>Inspect the staging target and proposed changes. Your approval applies to the exact preview digest.</p></li>
+        <li><div class="workflow-art"><img src="https://toggleandroll.udit-gupta.com/assets/rollout.webp" width="124" height="107" alt="" loading="lazy"></div><h3>Roll it out</h3><p>The checkout executor rechecks live state and applies the approved rule for signed-in staging customers.</p></li>
+        <li><div class="workflow-art"><img src="https://toggleandroll.udit-gupta.com/assets/verified.webp" width="124" height="107" alt="" loading="lazy"></div><h3>Verify the app</h3><p>Read back the saved rule. Check both customer experiences, repeat visits, guests, and the failure fallback.</p></li>
+      </ol>
+    </div></section>
+
+    <section id="skills" class="wrap section" aria-labelledby="skills-title">
+      <div class="section-intro"><div><p class="eyebrow"><span class="section-mark" aria-hidden="true"></span> Skill library</p><h2 id="skills-title">Twelve release skills.</h2></div><p>Open a playbook for an example, its capabilities, and the instructions your coding agent reads.</p></div>
+      <div id="skill-list" class="skill-list"><p>Loading skills…</p></div>
+      <noscript><a href="https://toggleandroll.udit-gupta.com/docs.html#contents">Browse all twelve skill documents on GitHub ↗</a></noscript>
+    </section>
+
+    <section id="evidence" class="evidence section" aria-labelledby="evidence-title"><div class="wrap">
+      <div class="section-intro"><div><p class="eyebrow"><span class="section-mark" aria-hidden="true"></span> Staging evidence</p><h2 id="evidence-title">Check the receipt.</h2></div><p>An installed Codex workflow rolled out a missing checkout flag to 10% of signed-in users in evaluation staging.</p></div>
+      <div class="receipt">
+        <div><strong>3</strong><h3>Initial writes</h3><p>The approved run created the flag, segment, and staging override.</p></div>
+        <div><strong>4<span> / 48</span></strong><h3>Sampled IDs enabled</h3><p>The flag was enabled for four signed-in sample IDs and disabled for 44. The app served the expected checkout for both groups.</p></div>
+        <div><strong>0</strong><h3>Additional replay writes</h3><p>The executor verified the saved rollout again. Guests and failed flag lookups kept classic checkout.</p></div>
+      </div>
+      <div class="evidence-foot"><a class="light-link" href="https://toggleandroll.udit-gupta.com/docs.html#receipt">Read the staging receipt <span aria-hidden="true">↗</span></a><a class="light-link" href="https://flagsmith.udit-gupta.com/">Flagsmith dashboard <span aria-hidden="true">↗</span></a></div>
+      <div class="reporting-note"><strong>Ship or Hold experiment</strong><p>Four model-controlled sessions each faced two tickets. Both Manual operators held the conflicting release. Both Assisted operators shipped the ready release and tried the conflicting one. The executor blocked both unsafe attempts with zero writes. Neither arm passed both tickets (0/2 each). The ledger matched the native Flagsmith dashboard. A separate 20-session scripted check tested event delivery. Human outcomes remain unmeasured. <a href="https://toggleandroll.udit-gupta.com/docs.html#pilot">View the pilot ledger ↗</a>. <a href="https://flagsmith.udit-gupta.com/try/">Try the practice decision ↗</a></p></div>
+    </div></section>
+
+    <section id="demo" class="wrap section demo" aria-labelledby="demo-title">
+      <div><p class="eyebrow"><span class="section-mark" aria-hidden="true"></span> Product demo</p><h2 id="demo-title">See a release<br>in action.</h2><p>Follow a checkout request from the first plan to the staging receipt and the release decision.</p><a class="text-link" href="https://toggleandroll.udit-gupta.com/media/toggle-and-roll.mp4" download>Download the demo <span aria-hidden="true">↓</span></a></div>
+      <a class="text-link" href="https://toggleandroll.udit-gupta.com/#demo">Watch the hosted walkthrough ↗</a>
+    </section>
+    <section class="install section" id="install" aria-labelledby="install-title"><div class="wrap">
+      <div class="section-intro"><div><p class="eyebrow"><span class="section-mark" aria-hidden="true"></span> Local installation</p><h2 id="install-title">Bring it to your repo.</h2></div><p>Run these commands from your project's root on macOS or Linux with Python 3.10 or later. Local planning needs no account.</p></div>
+      <div class="install-grid"><div>
+        <div class="terminal"><div class="terminal-top"><span>Terminal</span><button id="copy-install" type="button">Copy commands</button></div><pre><code id="install-command">curl -fLO https://toggleandroll.udit-gupta.com/downloads/toggle-roll.pyz
+python3 toggle-roll.pyz install
+python3 .toggle-roll/cli.py doctor</code></pre></div>
+        <div class="install-links"><a class="text-link" href="https://toggleandroll.udit-gupta.com/downloads/toggle-roll.pyz" download>Download installer ↓</a><a class="text-link" href="https://toggleandroll.udit-gupta.com/downloads/SHA256SUMS">SHA-256 checksum</a></div>
+      </div><div class="agent-instructions"><h3>Open your project in Codex</h3><p>Start a fresh session, then ask the installed master skill for a plan.</p><blockquote>$toggle-roll-master Roll out the new checkout to 10% of signed-in users in staging. Show me the plan first.</blockquote><p class="agent-note"><strong>Codex</strong> completed planning, approved execution, and replay. <strong>Claude Code</strong> discovered all 13 skills in its CLI. Model execution in Claude is unverified.</p></div></div>
+      <div class="help-list">
+        <details><summary>How do I connect my own Flagsmith instance?</summary><div><p>Live checkout execution requires the official Flagsmith CLI v2, uv, a compatible Python checkout, a staging configuration, and a current inventory. Supply your management key through a secret manager and pin your trusted HTTPS origin. Review the exact preview digest before approving any writes.</p><a class="text-link" href="https://toggleandroll.udit-gupta.com/docs.html#install">Configure your staging instance ↗</a></div></details>
+        <details><summary>What if my agent can't find the skills?</summary><div><p>Reopen the project in a fresh trusted session. Run <code>python3 .toggle-roll/cli.py doctor</code> to check installed files, skill links, and prerequisites. For Claude Code, invoke the master with <code>/toggle-roll-master</code>.</p><a class="text-link" href="https://toggleandroll.udit-gupta.com/docs.html#install">Troubleshoot the install ↗</a></div></details>
+        <details><summary>Do I need a login?</summary><div><p>The public planner, demo, and practice playground are open to everyone. To view native flags or experiments, sign in to the self-hosted Flagsmith dashboard with your invited account.</p><a class="text-link" href="https://flagsmith.udit-gupta.com/">Open the native dashboard ↗</a></div></details>
+      </div>
+    </div></section>
+  </main>
+  <footer><div class="wrap footer-inner"><a class="wordmark" href="#top" aria-label="Toggle & Roll home"><img src="/assets/switch.svg" width="36" height="28" alt="">Toggle <span>&amp;</span> Roll</a><nav aria-label="Footer"><a href="https://github.com/Ug0510/toggle-and-roll">GitHub ↗</a><a href="https://toggleandroll.udit-gupta.com/docs.html#install">Install guide ↗</a><a href="#top">Back to top ↑</a></nav></div></footer>
+</body>
+</html>

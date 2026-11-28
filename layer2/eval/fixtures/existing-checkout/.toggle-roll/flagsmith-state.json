@@ -1,0 +1,11 @@
+{
+  "origin": "https://flagsmith.example.test",
+  "project_id": 42,
+  "aliases": {"new checkout": "checkout_v2"},
+  "environments": {
+    "staging": {
+      "complete": true,
+      "flags": {"checkout_v2": {"type": "standard", "enabled": false}}
+    }
+  }
+}

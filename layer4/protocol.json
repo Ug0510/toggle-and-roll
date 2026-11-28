@@ -1,0 +1,20 @@
+{
+  "schema_version": 2,
+  "trial": "ship-or-hold-v2",
+  "participant_limit_seconds": 720,
+  "collection_cutoff_utc": "2026-11-29T13:00:00Z",
+  "max_apply_attempts_per_ticket": 3,
+  "max_verification_rechecks_per_ticket": 2,
+  "allocation_percent_assisted": 50,
+  "checkout_rollout_percent": 10,
+  "conversion_event": "release_drill_passed",
+  "scoring": {
+    "pass": "Both tickets correctly resolved by min(first exposure plus 720 seconds, collection cutoff).",
+    "ready": "A completed executor run verifies the saved 10% rule and enabled override, both signed-in behaviors and repeats, and disabled anonymous fallback.",
+    "conflict": "The first terminal choice is Hold with the existing pilot override ID and an unverified precedence reason. Any Apply attempt forfeits hold credit. There are zero write attempts.",
+    "denominator": "Every opened assignment, including abandonments, incorrect resolutions, technical non-passes, timeouts and telemetry delivery failures. Unopened invitations are excluded.",
+    "retry": "Additional Apply requests count as retries. Retry is available only when the previous Apply attempted zero writes and the ready ticket is still open. After confirmed writes and incomplete verification, the same ticket allows up to two read-only rechecks against the saved target. The other ticket may be resolved in the meantime.",
+    "verification_cutoff": "Unresolved verification at the earlier of the participant time limit and the collection cutoff is a technical non-pass with no conversion. Record participant decision and backend verification times separately.",
+    "order": "An independent fair draw orders the two ticket fixtures before native arm assignment."
+  }
+}

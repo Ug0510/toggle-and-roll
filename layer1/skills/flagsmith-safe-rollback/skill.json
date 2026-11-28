@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "id": "flagsmith-safe-rollback",
+  "capabilities": [
+    "safe-rollback",
+    "known-good-restore"
+  ],
+  "prerequisites": [
+    "Flagsmith CLI v2 and Toggle & Roll preflight",
+    "Explicit origin, numeric project ID, exact environment and scoped credentials"
+  ],
+  "dependencies": [
+    "flagsmith-feature-flags"
+  ],
+  "inputs": {
+    "origin": {
+      "type": "string",
+      "required": true
+    },
+    "project_id": {
+      "type": "integer",
+      "required": true
+    },
+    "environment": {
+      "type": "string",
+      "required": true
+    },
+    "environment_class": {
+      "type": "string",
+      "required": true
+    },
+    "feature": {
+      "type": "string",
+      "required": true
+    },
+    "known_good": {
+      "type": "object",
+      "required": true
+    },
+    "applied_state": {
+      "type": "object",
+      "required": true
+    },
+    "approval": {
+      "type": "object",
+      "required": false
+    }
+  },
+  "outputs": [
+    "status",
+    "target",
+    "plan",
+    "applied_changes",
+    "verification",
+    "rollback"
+  ],
+  "completion_criteria": [
+    "Current state matches the reviewed applied state before any restore",
+    "Affected fields restored or already matched, with adjacent state and effective behavior verified",
+    "Protected writes have exact human authorization"
+  ],
+  "execution": {
+    "mode": "guided",
+    "entrypoint": "SKILL.md",
+    "supports_plan": true,
+    "writes": "reviewed existing fields or newly added override in the selected environment"
+  }
+}

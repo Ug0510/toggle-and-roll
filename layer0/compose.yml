@@ -1,0 +1,59 @@
+name: toggle-and-roll
+
+x-flagsmith-image: &flagsmith-image docker.flagsmith.com/flagsmith/flagsmith:2.295.2@sha256:48905c664152d8ae2c843ec9cee72ff197e7caff6e91b959bb851a235915ea35
+x-logging: &logging
+  driver: local
+  options:
+    max-size: '10m'
+    max-file: '3'
+
+x-flagsmith-env: &flagsmith-env
+  DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@postgres:5432/flagsmith
+  DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Set DJANGO_SECRET_KEY}
+  WAREHOUSE_CREDENTIALS_SECRET: ${WAREHOUSE_CREDENTIALS_SECRET:?Set WAREHOUSE_CREDENTIALS_SECRET}
+  DJANGO_ALLOWED_HOSTS: ${FLAGSMITH_DOMAIN:?Set FLAGSMITH_DOMAIN},127.0.0.1,localhost
+  FLAGSMITH_DOMAIN: ${FLAGSMITH_DOMAIN:?Set FLAGSMITH_DOMAIN}
+  FLAGSMITH_API_URL: https://${FLAGSMITH_DOMAIN:?Set FLAGSMITH_DOMAIN}
+  FLAGSMITH_FRONTEND_URL: https://${FLAGSMITH_DOMAIN:?Set FLAGSMITH_DOMAIN}
+  API_URL: /api/v1/
+  DJANGO_CSRF_TRUSTED_ORIGINS: https://${FLAGSMITH_DOMAIN:?Set FLAGSMITH_DOMAIN}
+  CORS_ORIGIN_ALLOW_ALL: 'false'
+  PREVENT_SIGNUP: ${PREVENT_SIGNUP:-true}
+  ALLOW_REGISTRATION_WITHOUT_INVITE: ${ALLOW_REGISTRATION_WITHOUT_INVITE:-false}
+  ALLOW_ADMIN_INITIATION_VIA_CLI: 'false'
+  ALLOW_ADMIN_INITIATION_VIA_URL: 'false'
+  DISABLE_INVITE_LINKS: 'true'
+  ENABLE_ADMIN_ACCESS_USER_PASS: 'false'
+  ENABLE_TELEMETRY: 'false'
+
+services:
+  postgres:
+    image: docker.io/library/postgres:15.20-alpine@sha256:e18480a22d6e48f4d816a6696769b1ec09ac73a824c5649e49c7d8b684913f3d
+    container_name: !reset null
+    logging: *logging
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+
+  migrate-db:
+    image: *flagsmith-image
+    environment: *flagsmith-env
+    logging: *logging
+
+  flagsmith:
+    image: *flagsmith-image
+    environment: *flagsmith-env
+    logging: *logging
+    ports: !override
+      - '127.0.0.1:${FLAGSMITH_HTTP_PORT:-18080}:8000'
+    healthcheck:
+      test: ['CMD', 'python', '-c', 'import urllib.request; urllib.request.urlopen("http://127.0.0.1:8000/health/readiness/", timeout=3).close()']
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+
+  flagsmith-task-processor:
+    image: *flagsmith-image
+    environment: *flagsmith-env
+    logging: *logging
+    ports: !reset []

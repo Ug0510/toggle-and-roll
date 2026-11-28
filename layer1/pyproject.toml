@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "toggle-roll-skills"
+version = "0.1.0"
+requires-python = ">=3.10"
+description = "Shared execution utilities for Toggle & Roll Agent Skills"
+
+[project.scripts]
+toggle-roll = "toggle_roll.__main__:main"
+
+[tool.setuptools.package-data]
+toggle_roll = ["issues.json"]
+
+[tool.setuptools.packages.find]
+include = ["toggle_roll*"]

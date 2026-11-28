@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "id": "flagsmith-remote-configuration",
+  "capabilities": [
+    "remote-configuration",
+    "typed-flag-values"
+  ],
+  "prerequisites": [
+    "Flagsmith CLI v2 and Toggle & Roll preflight",
+    "Explicit origin, numeric project ID, exact environment and scoped credentials"
+  ],
+  "dependencies": [
+    "flagsmith-feature-flags",
+    "flagsmith-sdk-integration"
+  ],
+  "inputs": {
+    "origin": {
+      "type": "string",
+      "required": true
+    },
+    "project_id": {
+      "type": "integer",
+      "required": true
+    },
+    "environment": {
+      "type": "string",
+      "required": true
+    },
+    "environment_class": {
+      "type": "string",
+      "required": true
+    },
+    "feature": {
+      "type": "string",
+      "required": true
+    },
+    "value_spec": {
+      "type": "object",
+      "required": true
+    },
+    "approval": {
+      "type": "object",
+      "required": false
+    }
+  },
+  "outputs": [
+    "status",
+    "target",
+    "plan",
+    "applied_changes",
+    "verification",
+    "rollback"
+  ],
+  "completion_criteria": [
+    "Value validated against the consumer contract",
+    "Management and SDK effective values match the requested type and content",
+    "Consumer failure and fallback verified or unavailable evidence named",
+    "Protected writes have exact human authorization"
+  ],
+  "execution": {
+    "mode": "guided",
+    "entrypoint": "SKILL.md",
+    "supports_plan": true,
+    "writes": "typed value in the selected flag scope"
+  }
+}

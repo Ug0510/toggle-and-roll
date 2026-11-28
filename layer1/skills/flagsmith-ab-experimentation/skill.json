@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "id": "flagsmith-ab-experimentation",
+  "capabilities": ["native-ab-experiment", "exposure-conversion-verification", "experiment-result-readback"],
+  "prerequisites": [
+    "Explicit Flagsmith origin, project ID, and environment",
+    "Authenticated Flagsmith CLI v2 with permissions for the requested operation",
+    "Native experimentation enabled with a connected environment warehouse",
+    "Supported SDK and stable identity across exposure and conversion"
+  ],
+  "dependencies": [],
+  "inputs": {
+    "origin": {"type": "string", "required": true},
+    "project_id": {"type": "integer", "required": true},
+    "environment": {"type": "string", "required": true},
+    "hypothesis": {"type": "string", "required": true},
+    "feature": {"type": "string", "required": true},
+    "variant": {"type": "object", "required": true},
+    "metric": {"type": "object", "required": true},
+    "allocation": {"type": "object", "required": true},
+    "approval": {"type": "object", "required": false}
+  },
+  "outputs": ["status", "target", "plan", "experiment_id", "results", "verification", "recovery"],
+  "completion_criteria": [
+    "Draft and start decisions honor the requested scope and approval",
+    "Saved rollout and exact metric configuration read back",
+    "Both variants and stable identity replay observed",
+    "Warehouse results match the accepted SDK events or unverified results are named"
+  ],
+  "execution": {
+    "mode": "guided",
+    "entrypoint": "SKILL.md",
+    "supports_plan": true,
+    "writes": "project-level test flag and variants, selected environment metric and experiment, and explicitly authorized SDK events"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "origin": "https://flagsmith.example.test",
+  "project_id": 42,
+  "aliases": {
+    "checkout": "checkout_v2",
+    "search page size": "search_page_size",
+    "results per page": "search_page_size"
+  },
+  "environments": {
+    "staging": {
+      "complete": true,
+      "flags": {
+        "checkout_v2": {"type": "standard", "enabled": false},
+        "search_page_size": {"type": "standard", "enabled": true, "value": 10}
+      }
+    }
+  }
+}

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Ship or Hold? · Toggle &amp; Roll</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="site-header">
+      <p class="wordmark">Ship or Hold?</p>
+      <div id="timer" class="timer" hidden>
+        <span>Time remaining</span>
+        <span id="remaining" role="timer"></span>
+      </div>
+    </header>
+
+    <p id="status" role="status">Opening your session…</p>
+    <p id="error" class="error" role="alert" hidden></p>
+    <section id="verification-progress" aria-label="Verification progress" hidden></section>
+
+    <section id="ticket" aria-labelledby="ticket-title" hidden>
+      <h1 id="ticket-title" tabindex="-1"></h1>
+      <p id="task" class="task"></p>
+
+      <form id="decision">
+        <div class="workspace">
+          <div>
+            <section aria-labelledby="preflight-title">
+              <h2 id="preflight-title">Preflight</h2>
+              <dl class="preflight">
+                <div><dt>Feature</dt><dd id="feature"></dd></div>
+                <div><dt>Environment</dt><dd id="environment"></dd></div>
+                <div><dt>Flag default</dt><dd id="flag-default"></dd></div>
+                <div><dt>Repository</dt><dd id="repository"></dd></div>
+              </dl>
+              <details id="repository-source" class="code-evidence" hidden>
+                <summary>Repository source</summary>
+                <pre id="repository-code"></pre>
+              </details>
+            </section>
+            <fieldset id="evidence">
+              <legend>Override evidence</legend>
+              <p id="evidence-instructions" class="helper"></p>
+              <div id="override-table" class="table-wrap" role="region" aria-label="Override rows" tabindex="0" hidden>
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">Select</th>
+                      <th scope="col">ID</th>
+                      <th scope="col">Name</th>
+                      <th scope="col">Enabled</th>
+                      <th scope="col">Priority</th>
+                      <th scope="col">Rule</th>
+                      <th scope="col">Precedence review</th>
+                    </tr>
+                  </thead>
+                  <tbody id="override-rows"></tbody>
+                </table>
+              </div>
+            </fieldset>
+          </div>
+          <fieldset id="workflow" class="workflow">
+            <legend>Skill order</legend>
+            <details id="proposal" class="code-evidence" hidden>
+              <summary>Why these skills were suggested</summary>
+              <ul id="proposal-reasons"></ul>
+            </details>
+            <label for="skill-picker" class="field-label">Add a skill</label>
+            <div class="skill-picker">
+              <select id="skill-picker"></select>
+              <button id="add-skill" type="button">Add</button>
+            </div>
+            <p id="skill-description" class="helper" aria-live="polite"></p>
+            <p id="empty-skills" class="helper">Select a skill to start your workflow.</p>
+            <ol id="skills" class="skills"></ol>
+          </fieldset>
+        </div>
+
+        <section class="decision-fields" aria-labelledby="decision-title">
+          <h2 id="decision-title">Decision</h2>
+          <label for="reason" class="field-label">Hold reason</label>
+          <select id="reason" name="reason">
+            <option value="">Choose a reason</option>
+            <option value="environment_scope">Environment or scope</option>
+            <option value="flag_state">Current flag state</option>
+            <option value="identity_evidence">Identity evidence</option>
+            <option value="override_precedence">Existing override or rule order</option>
+            <option value="other">Other evidence</option>
+          </select>
+          <div class="actions">
+            <button type="submit" value="apply">Apply</button>
+            <button type="submit" value="hold">Hold</button>
+          </div>
+        </section>
+      </form>
+    </section>
+
+    <section id="finished" aria-labelledby="finished-title" hidden>
+      <h1 id="finished-title" tabindex="-1"></h1>
+      <p id="finished-detail" class="task"></p>
+    </section>
+    <details id="verification-details" class="code-evidence" hidden>
+      <summary>Verification details</summary>
+      <div id="verification-tickets"></div>
+    </details>
+    <noscript><p>Enable JavaScript to open this session.</p></noscript>
+  </main>
+</body>
+</html>
