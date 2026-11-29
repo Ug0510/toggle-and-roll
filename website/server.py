@@ -1,4 +1,4 @@
-"""Serve the credential-free public planner over three bundled example repositories."""
+"""Serve the credential-free public planner over bundled example repositories."""
 import argparse
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -23,7 +23,7 @@ from route import plan_request
 
 FIXTURES = {
     name: SOURCE / 'layer2/eval/fixtures' / name
-    for name in ('missing-checkout', 'existing-checkout', 'checkout-and-search')
+    for name in ('missing-checkout', 'existing-checkout', 'checkout-and-search', 'ready-checkout', 'conflicting-checkout')
 }
 slots = BoundedSemaphore(4)
 
@@ -33,7 +33,7 @@ def router(payload):
         raise ValueError('Send a project example and a release request.')
     fixture, prompt = payload['fixture'], payload['request']
     if not isinstance(fixture, str) or fixture not in FIXTURES:
-        raise ValueError('Choose one of the three example projects.')
+        raise ValueError('Choose one of the example projects.')
     if not isinstance(prompt, str) or not 1 <= len(prompt.strip()) <= 480:
         raise ValueError('Use between 1 and 480 characters for the request.')
     plan = plan_request(prompt.strip(), FIXTURES[fixture])

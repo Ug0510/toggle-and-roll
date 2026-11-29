@@ -199,7 +199,7 @@ class Drill:
                              for fixture in fixtures]}
         for ticket in state["tickets"]:
             proposal = self.fixtures.proposal(ticket["fixture"])
-            ticket["proposal"] = {field: proposal[field] for field in ("steps", "missing_facts")}
+            ticket["proposal"] = {field: proposal.get(field) for field in ("status", "steps", "missing_facts", "hold")}
         self.store.create(token_digest(token), state)
         return token, state["identity"]
 
@@ -415,6 +415,8 @@ class Drill:
                        "terminal": terminal, "correct": correct,
                        "decision_elapsed_seconds": event["elapsed_seconds"],
                        "verification_elapsed_seconds": verification_seconds(diagnostic)}
+            if not terminal and report.get("skill_order_feedback"):
+                outcome["skill_order_feedback"] = report["skill_order_feedback"]
             event.update(status=status, writes=writes, write_attempts=attempts,
                          finished_elapsed_seconds=outcome["elapsed_seconds"], backend_elapsed_seconds=round(self.now() - started, 3))
             if target is not None:

@@ -205,10 +205,15 @@ def rollout_plan(plan, entries, catalog, actions, facts):
         add_missing(plan, "sdk_change", "Which SDK change is needed beyond the existing stable evaluation path?")
     if "feature-flags" in actions and facts["flag"]["state"] == "disabled" and facts["gate"]["state"] == "satisfied":
         add_missing(plan, "flag_change", "Which flag change is needed beyond the existing disabled flag and application gate?")
+    if facts["overrides"].get("invalid"):
+        add_missing(plan, "override_inventory", "Can you refresh the segment and identity override inventory for this flag?")
     if plan["missing_facts"]:
         preserve_confirmed(plan, facts, ("sdk", "identity", "gate"))
         return
 
+    if facts["overrides"]["competing"]:
+        hold_plan(plan, catalog, facts)
+        return
     skip(plan, actions, "project-discovery", "Repository and target evidence already identify the rollout path.", facts["repository"])
     if facts["sdk"]["state"] == "missing" or facts["identity"]["state"] == "missing":
         add_step(plan, entries, "sdk-integration", "Establish the SDK evaluation path and stable identity before rollout.",
@@ -236,6 +241,25 @@ def rollout_plan(plan, entries, catalog, actions, facts):
              ("Recheck the exact environment and any competing overrides before applying the reviewed plan.",
               "Treat an inconclusive sample as incomplete verification."))
     skip(plan, actions, "segmentation", "Percentage Rollout owns its segment. The request has no separate trait audience.", [guide])
+
+
+def hold_plan(plan, catalog, facts):
+    """Know where not to touch: an unreviewed rule already serves this flag, so recommend Hold instead of a rollout."""
+    guide = inspect_guide(catalog, plan, "percentage-rollout", r"competing segments",
+                          "Percentage Rollout requires an owner precedence review before changing an audience that other overrides already serve.")
+    competing = facts["overrides"]["competing"]
+    rows = [row for row in competing if row.get("id") is not None]
+    names = ", ".join(f"override {row['id']} ({row.get('name') or 'unnamed'})" if row.get("id") is not None
+                      else f"{row['count']} identity override(s)" for row in competing)
+    plan["status"] = "hold_recommended"
+    plan["hold"] = {
+        "reason_code": "override_precedence",
+        "override_ids": [row["id"] for row in rows],
+        "reason": f"Hold: {names} already serves {facts['feature']} in {plan['target']['environment']}. "
+                  "A new percentage rollout would compete with it, and no precedence review is recorded.",
+        "evidence": [*facts["overrides"]["evidence"], *facts["flag"]["evidence"], guide],
+        "question": "Which audience should take priority, and should the existing rule stay, change order, or be retired before this rollout?",
+    }
 
 
 def audience_trait(facts, audience):
@@ -366,6 +390,10 @@ def plan_request(request, repository, catalog=DEFAULT_CATALOG, intent=None):
     for action in dict.fromkeys(actions):
         if action == "percentage-rollout":
             rollout_plan(plan, entries, catalog, actions, facts)
+            if plan.get("hold"):
+                plan["steps"].clear()
+                plan["skipped"].clear()
+                return plan
         elif (action == "remote-configuration" and value_spec is not None
               or action == "segmentation" and interpreted["audience"] and "percentage-rollout" not in actions):
             scoped_plan(plan, entries, catalog, actions, facts, action,
@@ -404,6 +432,11 @@ def render_markdown(plan):
         lines.extend([f"{index}. **{step['skill_id']}**. {step['reason']}"])
         lines.extend(f"   - Evidence · {item['observation']} ({item['source']})" for item in step["evidence"])
         lines.extend(f"   - Verify · {check}" for check in step["verification"])
+    if plan.get("hold"):
+        hold = plan["hold"]
+        lines.extend(["## Hold recommended", "", hold["reason"]])
+        lines.extend(f"- Evidence · {item['observation']} ({item['source']})" for item in hold["evidence"])
+        lines.extend(["", f"Ask the owner · {hold['question']}", ""])
     for heading, rows in (("Skipped", plan["skipped"]), ("Missing facts", plan["missing_facts"])):
         if rows:
             lines.extend(["", f"## {heading}", ""])
@@ -451,7 +484,7 @@ def main():
         encoded = json.dumps(plan, indent=2)
         fence = "```"
         print(f"\n{fence}json\n{encoded}\n{fence}" if args.format == "both" else encoded)
-    return 2 if plan["status"] == "needs_clarification" else 0
+    return 2 if plan["status"] in {"needs_clarification", "hold_recommended"} else 0
 
 
 if __name__ == "__main__":

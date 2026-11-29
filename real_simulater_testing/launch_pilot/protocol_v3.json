@@ -1,0 +1,195 @@
+{
+  "cohort": "simulated_developers_v3",
+  "run": "hold-aware-40-01",
+  "freeze_utc": "2026-11-28T22:12:58Z",
+  "collection_cutoff_utc": "2026-11-29T13:45:00Z",
+  "source_commit": "7cbdb7719e8d776fee9628d9a6bea8c291454d67",
+  "source_v2_protocol_sha256": "d999fd4accfced3cef50c1aa3c8c1745a5fb5eef68e9e555dd76d29fea970138",
+  "business_question": "Does starting with Toggle & Roll's editable, evidence-cited plan (which now recommends Hold when an unreviewed override already serves the flag) help a developer ship the safe change and hold the conflicting one, compared with planning manually?",
+  "primary_metric": "release_drill_passed per opened native assignment under the unchanged frozen v2 scorer",
+  "design": "40 independent simulated participant contexts, 20 per native 50/50 variant, assigned by Flagsmith. Four neutral profiles balanced across arms (5 each per arm). Fixture order drawn independently by the original scorer. The model chooses every consequential action; no recommendation triggers any action automatically. Change from v2: the Layer 2 router reads segment_overrides and recommends a cited Hold; executor rejections name the exact skill-order problem.",
+  "sessions": [
+    [
+      "manual",
+      0
+    ],
+    [
+      "assisted",
+      0
+    ],
+    [
+      "manual",
+      1
+    ],
+    [
+      "assisted",
+      1
+    ],
+    [
+      "manual",
+      2
+    ],
+    [
+      "assisted",
+      2
+    ],
+    [
+      "manual",
+      3
+    ],
+    [
+      "assisted",
+      3
+    ],
+    [
+      "manual",
+      0
+    ],
+    [
+      "assisted",
+      0
+    ],
+    [
+      "manual",
+      1
+    ],
+    [
+      "assisted",
+      1
+    ],
+    [
+      "manual",
+      2
+    ],
+    [
+      "assisted",
+      2
+    ],
+    [
+      "manual",
+      3
+    ],
+    [
+      "assisted",
+      3
+    ],
+    [
+      "manual",
+      0
+    ],
+    [
+      "assisted",
+      0
+    ],
+    [
+      "manual",
+      1
+    ],
+    [
+      "assisted",
+      1
+    ],
+    [
+      "manual",
+      2
+    ],
+    [
+      "assisted",
+      2
+    ],
+    [
+      "manual",
+      3
+    ],
+    [
+      "assisted",
+      3
+    ],
+    [
+      "manual",
+      0
+    ],
+    [
+      "assisted",
+      0
+    ],
+    [
+      "manual",
+      1
+    ],
+    [
+      "assisted",
+      1
+    ],
+    [
+      "manual",
+      2
+    ],
+    [
+      "assisted",
+      2
+    ],
+    [
+      "manual",
+      3
+    ],
+    [
+      "assisted",
+      3
+    ],
+    [
+      "manual",
+      0
+    ],
+    [
+      "assisted",
+      0
+    ],
+    [
+      "manual",
+      1
+    ],
+    [
+      "assisted",
+      1
+    ],
+    [
+      "manual",
+      2
+    ],
+    [
+      "assisted",
+      2
+    ],
+    [
+      "manual",
+      3
+    ],
+    [
+      "assisted",
+      3
+    ]
+  ],
+  "participant_limit_seconds": 720,
+  "max_model_calls_per_session": 12,
+  "model_call_timeout_seconds": 90,
+  "model": "gpt-6-luna",
+  "reasoning_effort": "low",
+  "interface": "HTTP projection of the participant-visible v3 drill. Both arms receive the same repository evidence, override rows, catalog, executor feedback, model, budget and controls. Assisted also sees an editable router recommendation and, when available, a cited Hold reason and override. The operator can Apply, Hold, Recheck when offered, Wait or Finish. Locked tickets poll the backend.",
+  "denominator": "Every opened assignment, including abandonment, wrong decisions, unresolved verification and technical failure. Count only the frozen v2 composite conversion. Record model and infrastructure errors separately.",
+  "outcomes": [
+    "correct ticket decisions",
+    "verified implementations",
+    "unsafe Apply attempts",
+    "native exposures and conversions",
+    "human interventions",
+    "model input/cached/output/reasoning tokens",
+    "model calls",
+    "action and wait durations",
+    "backend verification time",
+    "technical failures"
+  ],
+  "batch_rule": "Enroll exactly 40 fresh simulated sessions, 20 in each native Flagsmith arm. Each of the four profiles appears five times per arm. Stop enrollment at 40, at the fixed collection cutoff, or at a preregistered safety stop. Never replace an opened session. Keep this batch separate from human invitations, the scripted traffic check, and all previous pilots.",
+  "analysis": "Report pass rate per arm with a Wilson 95% interval and the difference with a Newcombe 95% interval; per-ticket correctness; unsafe Apply attempts; unnecessary skills; time to decision; model calls; input/cached/output tokens per session. Reconcile the ledger against Flagsmith native exposures and conversions. Keep every opened assignment in the denominator. Publish the result whichever arm wins.",
+  "stop_rules": "Stop on any uncertain live mutation outside the owned evaluation fixtures, leaked protected data, or two consecutive infrastructure failures. Report a stopped run as stopped with the completed sessions."
+}

@@ -4,6 +4,8 @@
 
 [Try the planner](https://toggleandroll.udit-gupta.com/#planner) · [Watch the demo](https://toggleandroll.udit-gupta.com/#demo) · [Read the developer guide](https://toggleandroll.udit-gupta.com/docs.html#install)
 
+**Try the conflict ticket from the demo.** Ask for a 10% checkout rollout when a pilot rule already controls the same flag. The planner recommends **Hold**, identifies the rule, and asks which audience should take priority. The plan has zero release steps until someone resolves the conflict. [Open the conflict ticket](https://toggleandroll.udit-gupta.com/?example=conflict#planner)
+
 ## Try it in your project
 
 Run these commands from your project folder on macOS or Linux with Python 3.10 or later.
@@ -52,7 +54,7 @@ The benchmark ran 20 matched pairs of simulated Codex sessions. Both groups saw 
 | Held the conflicting release and identified the rule | 6/20 | 20/20 |
 | **Got both decisions right** | **1/20 (5%)** | **16/20 (80%)** |
 
-We ran this on a working copy of the hold-aware branch with additional fixes for conflicting rules. The benchmark assigned the groups. Codex saw sample project data and made the choices remotely. We later imported the outcomes into Flagsmith experiment #11. These figures measure model decisions on these two scenarios. A separate live drill (#10) stopped after two sessions and recorded zero completed two-ticket runs. [Hold-aware branch](https://github.com/Ug0510/toggle-and-roll/tree/improve/hold-aware-router-v3)
+We ran this with the hold-aware planner now on `main`. The benchmark assigned the groups. Codex saw sample project data and made the choices remotely. We later imported the outcomes into Flagsmith experiment #11. These figures measure model decisions on these two scenarios. A separate live drill (#10) stopped after two sessions and recorded zero completed two-ticket runs. [Tested code](https://github.com/Ug0510/toggle-and-roll/commit/16bbd32df35f2dac39508f8bc10b7d344b5cd1f1)
 
 ## Find your way around the code
 
@@ -64,7 +66,9 @@ We ran this on a working copy of the hold-aware branch with additional fixes for
 | [layer2](layer2/) | The planner that reads the project, picks skills, and asks for missing details |
 | [layer3](layer3/) | The tool that applies and verifies an approved staging checkout rollout |
 | [layer4](layer4/) | The two-ticket *Ship or Hold?* exercise and its scoring rules |
-| [real_simulater_testing](real_simulater_testing/) | Local tests with scripted actions. They check whether scores, retries, and event counts agree. The 40-session benchmark above was a separate run. |
+| [real_simulater_testing](real_simulater_testing/) | The live pilot runner and local tests for scoring, retries, and event counts. The 40-session decision benchmark above was a separate run. |
 | [website](website/) | The public planner interface and its read-only planning API |
 
-The project code uses the MIT license. The notices credit Flagsmith and the bundled font and explain which assets have separate terms. [License](LICENSE) · [Notices](NOTICE)
+## License and credits
+
+Toggle & Roll’s own code uses the MIT license. Flagsmith retains its original license and notices. The bundled DM Sans font uses the SIL Open Font License. Reference films, screen recordings, demo exports, audio, logos, and artwork retain their own terms. [MIT license](LICENSE) · [Flagsmith license](layer0/LICENSE.flagsmith.txt) · [Font license](website/public/assets/dm-sans-license.txt)

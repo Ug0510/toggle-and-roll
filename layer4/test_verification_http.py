@@ -9,10 +9,12 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Thread
 import unittest
+from unittest.mock import patch
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from drill import PROTOCOL_V1_PATH, Drill, DrillError, Store, load_protocol, timestamp, token_digest, upgrade_unopened
+from fixtures import FixtureService, checkout_source
 from ship_or_hold import handler
 from test_drill import CATALOG, OVERRIDE, ROLLOUT, Clock, Fixtures, Native, Worker, verified_report
 
@@ -154,6 +156,54 @@ class VerificationHTTPTests(unittest.TestCase):
         self.assertEqual(self.fixtures.applies, [("example_ready_1", [ROLLOUT])])
         self.assertEqual(self.fixtures.write_count, 2)
         self.assertEqual(len(self.worker.queue), 0)
+
+    def test_participant_http_exposes_editable_router_advice_only_to_assisted(self):
+        # Replay identical evidence through real Layer 2, invitation, and participant HTTP handlers.
+        fixtures = list(Fixtures().provision())
+        for number, fixture in enumerate(fixtures, 1):
+            feature = "l4d_" + f"{number:024x}"
+            fixture["feature"] = feature
+            fixture["evidence"].update(feature=feature, feature_id=number, repo_source=checkout_source(feature))
+        evidence = {}
+        service = FixtureService("unused")
+        self.drill.cutoff += 60  # Both HTTP sessions can open with their full decision window.
+        with patch.object(self.fixtures, "provision", return_value=fixtures), patch.object(self.fixtures, "proposal", service.proposal):
+            invitations = {arm: self.drill.invite() for arm in ("manual", "assisted")}
+            for arm, (self.token, identity) in invitations.items():
+                self.native.arms[identity] = arm
+                ready, unopened = self.state()["tickets"]
+                self.assertIsNone(unopened["evidence"])
+                self.assertIsNone(unopened["proposal"])
+                self.fixtures.reports.append("verified")
+                self.assertEqual(self.apply()[0], 202)
+                self.worker.finish_apply()
+                conflict = self.state()["tickets"][1]
+                evidence[arm] = [ready["evidence"], conflict["evidence"]]
+                if arm == "manual":
+                    self.assertIsNone(ready["proposal"])
+                    self.assertIsNone(conflict["proposal"])
+                    continue
+                self.assertEqual(ready["proposal"]["status"], "planned")
+                self.assertEqual([step["skill_id"] for step in ready["proposal"]["steps"]], [ROLLOUT])
+                self.assertIsNone(ready["proposal"]["hold"])
+                self.assertEqual(conflict["proposal"]["status"], "hold_recommended")
+                self.assertEqual(conflict["proposal"]["steps"], [])
+                hold = conflict["proposal"]["hold"]
+                self.assertEqual((hold["reason_code"], hold["override_ids"]), ("override_precedence", [OVERRIDE]))
+                self.assertIn(f"override {OVERRIDE}", hold["reason"])
+                self.assertTrue(hold["question"])
+                self.assertTrue(any(row["source"].startswith("flagsmith-percentage-rollout/SKILL.md:")
+                                    for row in hold["evidence"]))
+                # A participant can change both prefilled fields. The scorer evaluates the submitted choice.
+                status, result = self.request({"action": "hold", "ticket": "2", "reason": "other", "override_id": OVERRIDE + 1})
+                self.assertEqual(status, 200)
+                outcome = result["tickets"][1]["outcome"]
+                self.assertEqual(outcome["status"], "held")
+                self.assertEqual(outcome["writes"], 0)
+                recorded = self.store.get(token_digest(self.token))["tickets"][1]
+                self.assertFalse(recorded["outcome"]["correct"])
+                self.assertEqual((recorded["events"][-1]["reason"], recorded["events"][-1]["override_id"]), ("other", OVERRIDE + 1))
+        self.assertEqual(evidence["manual"], evidence["assisted"])
 
     def test_cli_timeout_then_read_only_recheck_completes_drill(self):
         ticket = self.pending()

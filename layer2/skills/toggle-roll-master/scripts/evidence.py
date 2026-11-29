@@ -3,6 +3,7 @@
 import ast
 from contextlib import contextmanager
 from dataclasses import dataclass
+from decimal import Decimal, InvalidOperation
 from itertools import islice
 import json
 import os
@@ -534,6 +535,58 @@ def flag_fact(target, key):
     return fact(evidence=[item(SNAPSHOT, "The target environment snapshot does not establish this standard flag's state.")])
 
 
+def own_rollout(row, feature_id, environment_id):
+    """Recognize only the environment-owned segment that the executor would update."""
+    if (type(feature_id) is not int or feature_id < 1 or type(environment_id) is not int or environment_id < 1
+            or type(row.get("feature_id")) is not int or row["feature_id"] != feature_id
+            or row.get("name") != f"rollout-f{feature_id}-e{environment_id}"):
+        return False
+    rule = row.get("rule")
+    conditions = rule.get("conditions") if isinstance(rule, dict) else None
+    if not (isinstance(rule, dict) and rule.get("type") == "ALL" and not rule.get("rules")
+            and isinstance(conditions, list) and len(conditions) == 1 and isinstance(conditions[0], dict)
+            and conditions[0].get("property") == "$.identity.identifier"
+            and conditions[0].get("operator") == "PERCENTAGE_SPLIT"):
+        return False
+    try:
+        percent = Decimal(str(conditions[0].get("value")))
+        return percent.is_finite() and 0 <= percent <= 100
+    except InvalidOperation:
+        return False
+
+
+def override_fact(target, key):
+    """Enabled segment or identity overrides that already serve this flag and would outrank or compete with a rollout."""
+    flag = target["flags"].get(key) if target and key else None
+    result = {"competing": [], "reviewed": [], "evidence": []}
+    if not isinstance(flag, dict):
+        return result
+    segments = flag.get("segment_overrides", [])
+    identities = flag.get("identity_overrides", [])
+    identity_count = flag.get("identity_override_count", len(identities) if isinstance(identities, list) else None)
+    if (not isinstance(segments, list) or not isinstance(identities, list) or type(identity_count) is not int
+            or identity_count < len(identities) or any(not isinstance(row, dict) or type(row.get("enabled")) is not bool
+            or type(row.get("id")) is not int or row["id"] < 1 for row in segments)):
+        result["invalid"] = True
+        return result
+    for row in segments:
+        if not row["enabled"] or own_rollout(row, flag.get("id"), target.get("id")):
+            continue
+        summary = {"id": row.get("id"), "name": row.get("name"), "priority": row.get("priority"), "rule": row.get("rule")}
+        label = f"segment override {row.get('id')} ({row.get('name') or 'unnamed'}) at priority {row.get('priority')}"
+        review = row.get("precedence_review")
+        if not isinstance(review, str) or review.strip().casefold() in {"", "unrecorded", "not recorded", "unreviewed", "pending"}:
+            result["competing"].append(summary)
+            result["evidence"].append(item(SNAPSHOT, f"An enabled {label} already serves this flag and its precedence against a new rollout is unreviewed."))
+        else:
+            result["reviewed"].append(summary)
+            result["evidence"].append(item(SNAPSHOT, f"The {label} has a recorded precedence review: {row['precedence_review']}."))
+    if identity_count:
+        result["competing"].append({"id": None, "name": "identity overrides", "count": identity_count})
+        result["evidence"].append(item(SNAPSHOT, f"{identity_count} identity override(s) already pin this flag for specific accounts and always take priority over segments."))
+    return result
+
+
 def application_fact(name, observed, target, key):
     recorded = target.get("application") if target else None
     values = recorded.get(key) if isinstance(recorded, dict) and key else None
@@ -582,7 +635,8 @@ def trait_facts(candidates):
 def inspect_repository(root: Path, feature: str | None, environment: str | None) -> dict:
     result = {"feature": None, "scope": {}, "repository": [],
               "sdk": fact(), "identity": fact(), "gate": fact(), "flag": fact(),
-              "config": {**fact(), "key": None, "value_type": None}, "traits": {}}
+              "config": {**fact(), "key": None, "value_type": None}, "traits": {},
+              "overrides": {"competing": [], "reviewed": [], "evidence": []}}
     if not getattr(os, "O_NOFOLLOW", 0) or os.open not in os.supports_dir_fd or os.scandir not in os.supports_fd:
         result["repository"].append(item(Path("."), "This platform cannot perform the no-symlink repository scan."))
         return result
@@ -659,4 +713,5 @@ def _inspect(root_fd, requested, environment, result):
                   gate=application_fact("gate", gates.get(key, [])[:6], target, key), flag=flag_fact(target, key))
     result["config"] = configuration_fact(target, key, configs.get(key, {}))
     result["traits"] = trait_facts(traits.get(key, {}))
+    result["overrides"] = override_fact(target, key)
     return result

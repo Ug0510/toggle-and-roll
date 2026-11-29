@@ -1,0 +1,21 @@
+{
+  "origin": "https://flagsmith.udit-gupta.com",
+  "project_id": 2,
+  "aliases": {
+    "new checkout": "l4d_4cd4eddc1ecdd26fc04c0305"
+  },
+  "environments": {
+    "staging": {
+      "id": 7,
+      "complete": false,
+      "flags": {
+        "l4d_4cd4eddc1ecdd26fc04c0305": {
+          "id": 4084461,
+          "type": "standard",
+          "enabled": false,
+          "segment_overrides": []
+        }
+      }
+    }
+  }
+}

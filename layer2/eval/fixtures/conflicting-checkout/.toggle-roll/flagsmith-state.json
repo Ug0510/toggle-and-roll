@@ -1,0 +1,39 @@
+{
+  "origin": "https://flagsmith.udit-gupta.com",
+  "project_id": 2,
+  "aliases": {
+    "new checkout": "l4d_cb8cd06faea32fc62c8ec5df"
+  },
+  "environments": {
+    "staging": {
+      "id": 7,
+      "complete": false,
+      "flags": {
+        "l4d_cb8cd06faea32fc62c8ec5df": {
+          "id": 10407430,
+          "type": "standard",
+          "enabled": false,
+          "segment_overrides": [
+            {
+              "id": 45428,
+              "name": "l4d_cb8cd06faea32fc62c8ec5df_pilot",
+              "enabled": true,
+              "priority": 0,
+              "rule": {
+                "type": "ALL",
+                "conditions": [
+                  {
+                    "property": "pilot",
+                    "operator": "EQUAL",
+                    "value": "true"
+                  }
+                ]
+              },
+              "precedence_review": null
+            }
+          ]
+        }
+      }
+    }
+  }
+}

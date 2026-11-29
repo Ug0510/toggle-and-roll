@@ -7,7 +7,7 @@ from fixtures import FixtureService, SOURCE_FIXTURE, execute, workflow_for
 
 
 class FixtureBoundaryTests(unittest.TestCase):
-    def test_router_uses_code_and_flag_readback_without_deciding_override_precedence(self):
+    def test_router_uses_code_and_flag_readback_and_holds_on_unreviewed_override(self):
         service = FixtureService("unused")
         feature = "l4d_" + "a" * 24
         source = (SOURCE_FIXTURE / "checkout.py").read_text().replace('"checkout_v2"', f'"{feature}"')
@@ -21,8 +21,11 @@ class FixtureBoundaryTests(unittest.TestCase):
             unreadable_gate = service.proposal({"feature": feature, "evidence": {
                 **evidence, "repo_source": 'def render_checkout():\n    return "classic"\n', "overrides": [override],
             }})
-        self.assertEqual(baseline, with_override)
         self.assertEqual(baseline["status"], "planned")
+        self.assertEqual(with_override["status"], "hold_recommended")
+        self.assertEqual(with_override["steps"], [])
+        self.assertEqual(with_override["hold"]["override_ids"], [8])
+        self.assertEqual(with_override["hold"]["reason_code"], "override_precedence")
         self.assertEqual([step["skill_id"] for step in baseline["steps"]], [execute.PERCENTAGE_ROLLOUT])
         self.assertEqual(unreadable_gate["status"], "needs_clarification")
         self.assertIn("gate", [row["fact"] for row in unreadable_gate["missing_facts"]])

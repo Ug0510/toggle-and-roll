@@ -12,8 +12,8 @@
   <link rel="canonical" href="https://toggleandroll.udit-gupta.com/">
   <link rel="icon" type="image/svg+xml" href="/assets/switch.svg">
   <link rel="preload" href="/assets/dm-sans.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="/styles.css">
-  <script src="/app.js" defer></script>
+  <link rel="stylesheet" href="/styles.css?v=hold-v3">
+  <script src="/app.js?v=hold-v3" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -49,6 +49,7 @@
         <button type="button" data-preset="search" aria-pressed="true"><span class="scenario-symbol search-symbol" aria-hidden="true">10 → 20</span><strong>Tune search results</strong><span>Fit more products on a page.</span></button>
         <button type="button" data-preset="beta" aria-pressed="false"><span class="scenario-symbol beta-symbol" aria-hidden="true">BETA</span><strong>Give testers early access</strong><span>Invite a trusted group to try a feature.</span></button>
         <button type="button" data-preset="checkout" aria-pressed="false"><span class="scenario-symbol rollout-symbol" aria-hidden="true">10%</span><strong>Release in stages</strong><span>Start with a fraction of signed-in customers.</span></button>
+        <button type="button" data-preset="conflict" aria-pressed="false"><span class="scenario-symbol pilot-symbol" aria-hidden="true">PILOT</span><strong>Try the conflict ticket</strong><span>Review the checkout rollout from the demo.</span></button>
       </div>
       <div class="mobile-result-link"><a href="#review-steps" id="jump-to-steps">View suggested steps ↓</a></div>
       <div class="workbench">
@@ -58,6 +59,9 @@
           <textarea id="request" name="request" maxlength="480" rows="3" required>Change the search page size to 20 in staging</textarea>
           <div id="flag-condition" hidden><label for="fixture">Does this project already have a checkout switch?</label>
             <select id="fixture" name="fixture"><option value="missing-checkout">No · the switch needs to be created</option><option value="existing-checkout">Yes · it already exists and is off</option></select>
+          </div>
+          <div id="pilot-condition" hidden><label for="pilot-ticket">Which ticket should the planner review?</label>
+            <select id="pilot-ticket"><option value="conflicting-checkout">Conflict · a pilot rule is active</option><option value="ready-checkout">Ready · the rollout is clear</option></select>
           </div>
           <div class="project-fact"><strong>What the sample app already has</strong><p id="fixture-note">Search reads its page size from Flagsmith. It currently shows 10 results.</p></div>
           <div class="request-action"><button type="submit" class="button primary" id="run-plan">Preview steps <span aria-hidden="true">→</span></button><span class="read-only"><i aria-hidden="true"></i> Preview only</span></div>
@@ -103,17 +107,17 @@
         <div><strong>0</strong><h3>Additional replay writes</h3><p>The executor verified the saved rollout again. Guests and failed flag lookups kept classic checkout.</p></div>
       </div>
       <div class="evidence-foot"><a class="light-link" href="https://toggleandroll.udit-gupta.com/docs.html#receipt">Read the staging receipt <span aria-hidden="true">↗</span></a><a class="light-link" href="https://flagsmith.udit-gupta.com/">Flagsmith dashboard <span aria-hidden="true">↗</span></a></div>
-      <div class="reporting-note"><div class="study-title"><p>Ship or Hold? experiment</p><h3>Did the operators choose correctly?</h3></div><div><p>Would a suggested plan help someone make a safer release decision? Manual participants picked their own steps. Assisted participants could edit a suggested plan.</p><p>Each simulated developer had two jobs. Ship the ready release. Pause the other when an existing pilot rule conflicts. Both jobs had to be right to pass.</p><p><strong>0 of 2 passed in each group.</strong> Both Manual operators held the conflict and missed the ready release. Both Assisted operators shipped the ready release, then tried the conflicting one. The executor blocked both attempts before any write. Human performance is still unmeasured.</p><p><a href="https://toggleandroll.udit-gupta.com/docs.html#pilot">See the four simulated sessions ↗</a> · <a href="https://flagsmith.udit-gupta.com/try/">Try a practice decision ↗</a></p></div></div>
+      <div class="reporting-note"><div class="study-title"><p>Ship or Hold? benchmark</p><h3>Did the operators choose correctly?</h3></div><div><p>Each simulated Codex session saw two checkout tickets. One was ready to roll out. The other had a conflicting pilot rule. Manual chose its own steps. Assisted could edit the planner’s recommendation.</p><p><strong>Assisted chose correctly on both tickets in 16 of 20 sessions (80%). Manual did so in 1 of 20 (5%).</strong> We imported these first decisions into Flagsmith experiment #11.</p><p><a href="https://toggleandroll.udit-gupta.com/docs.html#pilot">See the benchmark and earlier live drills ↗</a> · <a href="/?example=conflict#planner">Try the conflict ticket ↗</a></p></div></div>
     </div></section>
 
     <section id="demo" class="wrap section demo" aria-labelledby="demo-title">
-      <div><p class="eyebrow"><span class="section-mark" aria-hidden="true"></span> Product demo</p><h2 id="demo-title">See a release<br>in action.</h2><p>Follow a checkout request from the first plan to the staging receipt and the release decision.</p><a class="text-link" href="https://toggleandroll.udit-gupta.com/media/toggle-and-roll.mp4" download>Download the demo <span aria-hidden="true">↓</span></a></div>
+      <div><p class="eyebrow"><span class="section-mark" aria-hidden="true"></span> Product demo</p><h2 id="demo-title">See a release<br>in action.</h2><p>Follow a checkout request from the first plan to the staging receipt and the release decision.</p><a class="text-link" href="https://toggleandroll.udit-gupta.com/media/toggle-and-roll.mp4?v=eb6ba258e3f3" download>Download the demo <span aria-hidden="true">↓</span></a></div>
       <a class="text-link" href="https://toggleandroll.udit-gupta.com/#demo">Watch the hosted walkthrough ↗</a>
     </section>
     <section class="install section" id="install" aria-labelledby="install-title"><div class="wrap">
       <div class="section-intro"><div><p class="eyebrow"><span class="section-mark" aria-hidden="true"></span> Local installation</p><h2 id="install-title">Bring it to your repo.</h2></div><p>Run these commands from your project's root on macOS or Linux with Python 3.10 or later. Local planning needs no account.</p></div>
       <div class="install-grid"><div>
-        <div class="terminal"><div class="terminal-top"><span>Terminal</span><button id="copy-install" type="button">Copy commands</button></div><pre><code id="install-command">curl -fLO https://toggleandroll.udit-gupta.com/downloads/toggle-roll.pyz
+        <div class="terminal"><div class="terminal-top"><span>Terminal</span><button id="copy-install" type="button">Copy commands</button></div><pre><code id="install-command">curl -fsSLO https://toggleandroll.udit-gupta.com/downloads/toggle-roll.pyz
 python3 toggle-roll.pyz install
 python3 .toggle-roll/cli.py doctor</code></pre></div>
         <div class="install-links"><a class="text-link" href="https://toggleandroll.udit-gupta.com/downloads/toggle-roll.pyz" download>Download installer ↓</a><a class="text-link" href="https://toggleandroll.udit-gupta.com/downloads/SHA256SUMS">SHA-256 checksum</a></div>

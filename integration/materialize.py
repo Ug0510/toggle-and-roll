@@ -12,7 +12,7 @@ from installer import ROOT, instructions
 # Source and synthetic test inputs only. In particular, never copy an entire checkout,
 # including its environment, experiments, .git directory or newly generated files.
 SOURCE_PATTERNS = (
-    "LICENSE", "NOTICE",
+    "LICENSE",
     "layer0/compose.yml", "layer0/Caddyfile.example", "layer0/.env.example",
     "layer0/setup-debian.sh", "layer0/probe-sdk.py", "layer0/probe-mcp.py",
     "layer1/pyproject.toml", "layer1/development/skill.schema.json",
@@ -39,6 +39,10 @@ SOURCE_PATTERNS = (
     "website/public/assets/dm-sans-license.txt",
     "real_simulater_testing/sandbox.py", "real_simulater_testing/http_smoke.py",
     "real_simulater_testing/test_sandbox.py",
+    "real_simulater_testing/launch_pilot/*.py", "real_simulater_testing/launch_pilot/protocol*.json",
+    "real_simulater_testing/kaggle/profiles.py", "real_simulater_testing/kaggle/privacy.py",
+    "real_simulater_testing/kaggle/pilot.py", "real_simulater_testing/kaggle/operator.py",
+    "real_simulater_testing/kaggle/practice.py",
 )
 
 
@@ -76,6 +80,7 @@ def materialize(dest):
     files = instructions(source)
     dest = empty_destination(source, dest)
     copy_source(source, dest)
+    shutil.copy2(source / "README.md", dest / "README.md")
     shutil.copy2(source / "layer0/LICENSE.flagsmith.txt", dest / "layer0/LICENSE.flagsmith.txt")
     shutil.copy2(source / "website/public/assets/catalog.json", dest / "website/public/assets/catalog.json")
     for name, content in files.items():

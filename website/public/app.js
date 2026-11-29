@@ -76,6 +76,7 @@ async function loadSkills() {
 }
 
 const fixture = byId("fixture");
+const pilotTicket = byId("pilot-ticket");
 const request = byId("request");
 const form = byId("planner-form");
 const output = byId("plan-output");
@@ -83,11 +84,13 @@ const announcement = byId("plan-announcement");
 const state = byId("plan-state");
 const presets = {
   checkout: {request: "Roll out the new checkout to 10% of signed-in users in staging", fixture: "missing-checkout"},
+  conflict: {request: "Roll out the new checkout to 10% of signed-in users in staging.", fixture: "conflicting-checkout"},
   search: {request: "Change the search page size to 20 in staging", fixture: "checkout-and-search"},
   beta: {request: "Show checkout only to beta users in staging", fixture: "checkout-and-search"}
 };
 let currentTask = "search";
 function sampleFixture() {
+  if (currentTask === "conflict") return pilotTicket.value;
   return currentTask === "checkout" ? fixture.value : presets[currentTask].fixture;
 }
 
@@ -96,16 +99,20 @@ function showProjectFact() {
     search: "Search reads its page size from Flagsmith. It currently shows 10 results.",
     beta: "The app has a checkout switch and sends a trusted beta membership field for signed-in accounts.",
     "existing-checkout": "The app checks a checkout switch that already exists and is off. It identifies signed-in customers consistently.",
-    "missing-checkout": "The app checks for a checkout switch. Its staging flag inventory confirms the switch is missing."
+    "missing-checkout": "The app checks for a checkout switch. Its staging flag inventory confirms the switch is missing.",
+    "conflicting-checkout": "The sample project's staging rule already enables the new checkout for pilot accounts. The rule has no recorded priority review.",
+    "ready-checkout": "The sample project's checkout switch is off in staging. The app identifies signed-in customers and no competing rule is recorded."
   };
-  byId("fixture-note").textContent = facts[currentTask === "checkout" ? fixture.value : currentTask];
+  byId("fixture-note").textContent = facts[currentTask] || facts[sampleFixture()];
 }
 
-function chooseTask(task) {
+function chooseTask(task, ticket) {
   currentTask = task;
   const preset = presets[task];
   if (task === "checkout") fixture.value = preset.fixture;
+  if (task === "conflict") pilotTicket.value = ticket || preset.fixture;
   byId("flag-condition").hidden = task !== "checkout";
+  byId("pilot-condition").hidden = task !== "conflict";
   request.value = preset.request;
   request.setCustomValidity("");
   for (const option of document.querySelectorAll("[data-preset]")) {
@@ -154,6 +161,7 @@ function displayPlan(plan) {
   const statuses = {
     planned: "Plan ready",
     needs_clarification: "Needs clarification",
+    hold_recommended: "Hold recommended",
     unrelated: "Outside scope"
   };
   const status = statuses[plan.status] || "Router response";
@@ -177,7 +185,11 @@ function displayPlan(plan) {
     plan.steps.forEach((step, index) => steps.append(orderedStep(step, index)));
     fragment.append(steps);
   }
-  if (plan.missing_facts.length) {
+  if (plan.hold) {
+    fragment.append(make("h4", "Pause the rollout.", "result-subhead"));
+    fragment.append(make("p", plan.hold.reason, "plan-why"));
+    fragment.append(make("p", plan.hold.question, "result-message"));
+  } else if (plan.missing_facts.length) {
     fragment.append(make("h4", "The router needs more information.", "result-subhead"));
     const missing = listOf(plan.missing_facts, item => document.createTextNode(item.question || item.fact));
     missing.className = "missing-list";
@@ -198,7 +210,7 @@ function displayPlan(plan) {
   raw.append(make("pre", JSON.stringify(plan, null, 2), "raw-plan"));
   fragment.append(raw);
   output.replaceChildren(fragment);
-  announcement.textContent = status + ". " + count + " ordered steps.";
+  announcement.textContent = status + ". " + (count === 1 ? "1 ordered step." : count + " ordered steps.");
   byId("jump-to-steps").textContent = count ? "View " + count + (count === 1 ? " suggested step ↓" : " suggested steps ↓") : "View planner response ↓";
 }
 
@@ -266,17 +278,25 @@ request.addEventListener("input", () => {
   request.setCustomValidity("");
   invalidate();
 });
-fixture.addEventListener("change", () => {
-  showProjectFact();
-  if (request.value.trim()) runPlan();
-  else invalidate();
-});
+for (const selector of [fixture, pilotTicket]) {
+  selector.addEventListener("change", () => {
+    if (selector === pilotTicket) {
+      setExampleUrl(pilotTicket.value === "ready-checkout" ? "ready" : "conflict");
+    }
+    showProjectFact();
+    if (request.value.trim()) runPlan();
+    else invalidate();
+  });
+}
+function setExampleUrl(example) {
+  const url = new URL(location.href);
+  url.searchParams.set("example", example);
+  url.hash = "planner";
+  history.replaceState(null, "", url);
+}
 for (const button of document.querySelectorAll("[data-preset]")) {
   button.addEventListener("click", () => {
-    const url = new URL(location.href);
-    url.searchParams.set("example", button.dataset.preset);
-    url.hash = "planner";
-    history.replaceState(null, "", url);
+    setExampleUrl(button.dataset.preset);
     chooseTask(button.dataset.preset);
   });
 }
@@ -302,4 +322,5 @@ copyButton.addEventListener("click", async () => {
 
 loadSkills();
 const initialTask = new URLSearchParams(location.search).get("example");
-chooseTask(Object.hasOwn(presets, initialTask) ? initialTask : "search");
+if (initialTask === "ready") chooseTask("conflict", "ready-checkout");
+else chooseTask(Object.hasOwn(presets, initialTask) ? initialTask : "search");
