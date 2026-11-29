@@ -1,10 +1,22 @@
 # Toggle & Roll
 
-“Let 10% of our signed-in customers try the new checkout.” Toggle & Roll turns a request like this into a release plan inside Codex or Claude Code. It reads your project, checks which Flagsmith rules already exist, and shows you the steps. You review the plan before anything changes in staging.
+Toggle & Roll helps developers manage feature flags in plain English from Codex or Claude Code. Give beta testers early access, change a setting without redeploying, roll out a feature gradually, or plan how to retire an old flag.
+
+Tell your assistant what you want to change. Toggle & Roll reads your code and your project’s Flagsmith inventory, finds what’s already in place, and suggests the steps you still need. You can edit the plan. If two rules disagree about who should see a feature, the planner recommends **Hold**, points to the conflict, and leaves the decision with you.
 
 [Try the planner](https://toggleandroll.udit-gupta.com/#planner) · [Watch the demo on YouTube](https://youtu.be/vw-rEBtVTxI) · [Watch on the website](https://toggleandroll.udit-gupta.com/#demo) · [Read the developer guide](https://toggleandroll.udit-gupta.com/docs.html#install)
 
-**Try the conflict ticket from the demo.** Ask for a 10% checkout rollout when a pilot rule already controls the same flag. The planner recommends **Hold**, identifies the rule, and asks which audience should take priority. The plan has zero release steps until someone resolves the conflict. [Open the conflict ticket](https://toggleandroll.udit-gupta.com/?example=conflict#planner)
+## What you can do with it
+
+The planner draws on twelve Flagsmith playbooks. Here are a few ways to use them.
+
+| When you want to… | How Toggle & Roll helps |
+| --- | --- |
+| Add flags to an app | Find where the app reads flags, connect the Flagsmith SDK, and plan a new feature switch. |
+| Give a group early access | Check how the app identifies beta testers or customers on a particular plan, then target that audience. [Try the beta example](https://toggleandroll.udit-gupta.com/?example=beta#planner) |
+| Tune a setting | Find the value the app reads from Flagsmith and plan a change, such as showing 20 search results per page. [Try the search example](https://toggleandroll.udit-gupta.com/?example=search#planner) |
+| Release or test a change | Plan a gradual rollout, or set up an A/B test with two variants and a metric for success. |
+| Maintain existing flags | Plan a rollback, remove obsolete flags, compare environments, review how SDK keys are used, or migrate flags between providers. |
 
 ## Try it in your project
 
@@ -16,31 +28,29 @@ python3 toggle-roll.pyz install
 python3 .toggle-roll/cli.py doctor
 ```
 
-The last command checks that Codex and Claude Code can each find the planner and its twelve specialist skills. Open a fresh assistant session in that folder and try this request.
+The last command checks that Codex and Claude Code can each find the planner and its twelve specialist skills. Open a fresh session in that folder, describe the change you want, and ask to see the plan first.
 
-> Roll out the new checkout to 10% of signed-in users in staging. Show me the plan first.
+### Try it offline with a search setting
 
-### Try a complete example from source
-
-This example uses a sample project where the checkout code exists and the flag is missing. It works offline after cloning and needs no Flagsmith account.
+This sample app reads its search page size from Flagsmith. Its staging inventory lists the current value as 10. After cloning, you can plan a change to 20 locally without a Flagsmith account.
 
 ```sh
 git clone https://github.com/Ug0510/toggle-and-roll.git
 cd toggle-and-roll
 sample_dir="$(mktemp -d)"
-cp -R layer2/eval/fixtures/missing-checkout/. "$sample_dir"
+cp -R layer2/eval/fixtures/checkout-and-search/. "$sample_dir"
 python3 integration/installer.py install --repo "$sample_dir"
 cd "$sample_dir"
-python3 .toggle-roll/cli.py plan 'Roll out the new checkout to 10% of signed-in users in staging'
+python3 .toggle-roll/cli.py plan 'Change the search page size to 20 in staging'
 ```
 
-You should see two steps. **Feature Flags** creates a plan for a flag that starts off. **Percentage Rollout** plans the 10% release. If you leave the percentage out, the planner asks how much traffic should get the new checkout.
+You should see one step, **Remote Configuration**, for the existing `search_page_size` setting. The command only prints a plan.
 
 ## How Flagsmith fits in
 
-A feature flag lets the same app show different checkout versions to different people. Self-hosted Flagsmith stores the flag and its audience rules. The app uses the Flagsmith SDK to decide which checkout to show.
+Self-hosted Flagsmith stores the flags, audience rules, and configuration values. Your app reads them through the Flagsmith SDK to decide which features a person sees and which values to use.
 
-For the supported staging checkout, the release tool previews the change and asks for approval. After applying it, the tool reads the saved rule back, checks both checkout versions with signed-in test accounts, and verifies that guests still get the original checkout. The separate *Ship or Hold?* exercise uses Flagsmith to assign the Manual and Assisted experiences and record experiment events.
+The checkout demo shows one workflow from plan to verified change. The release tool previews a staging rollout and asks for approval. After applying it, it reads back the saved rule, checks both checkout versions with signed-in test accounts, and verifies that guests still see the original. You can also try the same request with an overlapping pilot rule to see why the planner recommends **Hold**. [Try the conflict from the demo](https://toggleandroll.udit-gupta.com/?example=conflict#planner)
 
 ## What we tested
 
