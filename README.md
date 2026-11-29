@@ -2,7 +2,7 @@
 
 “Let 10% of our signed-in customers try the new checkout.” Toggle & Roll turns a request like this into a release plan inside Codex or Claude Code. It reads your project, checks which Flagsmith rules already exist, and shows you the steps. You review the plan before anything changes in staging.
 
-[Try the planner](https://toggleandroll.udit-gupta.com/#planner) · [Watch the demo](https://toggleandroll.udit-gupta.com/#demo) · [Read the developer guide](https://toggleandroll.udit-gupta.com/docs.html#install)
+[Try the planner](https://toggleandroll.udit-gupta.com/#planner) · [Watch the demo on YouTube](https://youtu.be/vw-rEBtVTxI) · [Watch on the website](https://toggleandroll.udit-gupta.com/#demo) · [Read the developer guide](https://toggleandroll.udit-gupta.com/docs.html#install)
 
 **Try the conflict ticket from the demo.** Ask for a 10% checkout rollout when a pilot rule already controls the same flag. The planner recommends **Hold**, identifies the rule, and asks which audience should take priority. The plan has zero release steps until someone resolves the conflict. [Open the conflict ticket](https://toggleandroll.udit-gupta.com/?example=conflict#planner)
 
@@ -44,17 +44,18 @@ For the supported staging checkout, the release tool previews the change and ask
 
 ## What we tested
 
-We tested whether a coding assistant could make two release decisions. One ticket was ready for a 10% rollout. The other already had a pilot rule, so the correct choice was to hold the release and identify that rule.
+We tested whether an editable recommendation helps a coding agent decide when to roll out a feature and when to hold. Every simulated Codex session saw the same two checkout tickets. To pass, its first choices had to be right on both. The ready ticket needed only a percentage rollout. The other needed a Hold that named the conflicting pilot rule and explained why a developer had to decide which audience took priority.
 
-The benchmark ran 20 matched pairs of simulated Codex sessions. Both groups saw the same ticket evidence. Manual chose its own steps. Assisted could accept or edit the planner’s recommendation. We scored the first choice on each ticket.
+**Experiment #12 ran 400 new simulated sessions in 200 matched pairs.** Self-hosted Flagsmith assigned 200 sessions to each group. Manual agents chose their own steps. Assisted agents could accept or edit the planner’s suggestion.
 
-| First choice | Manual | Assisted |
+| Experiment #12 group | Both decisions correct | Pass rate |
 | --- | ---: | ---: |
-| Chose the minimal rollout plan for the ready ticket | 4/20 | 16/20 |
-| Held the conflicting release and identified the rule | 6/20 | 20/20 |
-| **Got both decisions right** | **1/20 (5%)** | **16/20 (80%)** |
+| Assisted | 145 of 200 | **72.5%** |
+| Manual | 12 of 200 | **6.0%** |
 
-We ran this with the hold-aware planner now on `main`. The benchmark assigned the groups. Codex saw sample project data and made the choices remotely. We later imported the outcomes into Flagsmith experiment #11. These figures measure model decisions on these two scenarios. A separate live drill (#10) stopped after two sessions and recorded zero completed two-ticket runs. [Tested code](https://github.com/Ug0510/toggle-and-roll/commit/16bbd32df35f2dac39508f8bc10b7d344b5cd1f1)
+Flagsmith recorded one exposure per simulated session and one conversion per pass. Its 400 exposures and 157 conversions matched our session records. The completed dashboard reports a greater than 99% win probability for Assisted on these two tickets. [Scoring and Flagsmith screenshot](https://toggleandroll.udit-gupta.com/docs.html#pilot)
+
+**Earlier pilot #11** used 40 simulated sessions. Assisted passed in 16 of 20 (80%) and Manual in 1 of 20 (5%). The benchmark assigned those groups offline, and we later imported the results into Flagsmith. A separate live staging drill (#10) stopped after two sessions with zero full passes. [Planner used in the pilot](https://github.com/Ug0510/toggle-and-roll/commit/16bbd32df35f2dac39508f8bc10b7d344b5cd1f1)
 
 ## Find your way around the code
 
@@ -66,7 +67,7 @@ We ran this with the hold-aware planner now on `main`. The benchmark assigned th
 | [layer2](layer2/) | The planner that reads the project, picks skills, and asks for missing details |
 | [layer3](layer3/) | The tool that applies and verifies an approved staging checkout rollout |
 | [layer4](layer4/) | The two-ticket *Ship or Hold?* exercise and its scoring rules |
-| [real_simulater_testing](real_simulater_testing/) | The live pilot runner and local tests for scoring, retries, and event counts. The 40-session decision benchmark above was a separate run. |
+| [real_simulater_testing](real_simulater_testing/) | The live pilot runner and local tests for scoring, retries, and event counts. |
 | [website](website/) | The public planner interface and its read-only planning API |
 
 ## License and credits
